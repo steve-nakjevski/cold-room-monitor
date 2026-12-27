@@ -1,0 +1,82 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+// The height is there before the width is measured, so the page does not jump.
+.drawing {
+  height: 400px;
+  overflow: hidden;
+}
+
+svg {
+  display: block;
+}
+
+text {
+  fill: var(--ink-2);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.temperature-tick {
+  text-anchor: end;
+}
+
+.hour-tick {
+  text-anchor: middle;
+}
+
+.grid {
+  stroke: var(--rule);
+}
+
+.axis {
+  stroke: var(--ink-2);
+  stroke-width: 1.25px;
+}
+
+.band {
+  fill: var(--band);
+}
+
+.limit {
+  stroke: var(--print);
+  stroke-width: 1.5px;
+}
+
+// The line may run behind the words, so they carry an edge in the colour of the card.
+.limit-label {
+  fill: var(--print);
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--label);
+  stroke-linejoin: round;
+  stroke-width: 4px;
+}
+
+.gap {
+  fill: var(--rule);
+  opacity: 0.6;
+}
+
+.line {
+  fill: var(--ink);
+  stroke: var(--ink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2px;
+}
+
+.line.outside {
+  fill: var(--alarm);
+  stroke: var(--alarm);
+}
+
+@media (max-width: 700px) {
+  .drawing {
+    height: 230px;
+  }
+}

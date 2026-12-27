@@ -4,7 +4,7 @@ import { Auth } from '../data/auth';
 import { Backend } from '../data/backend';
 import { Live, reloading } from '../data/live';
 import { Room, RoomState } from '../data/room.model';
-import { dayAndTime, spokenTemperature, timeWithSeconds } from '../shared/format';
+import { spokenTemperature, timeOrDay, timeWithSeconds } from '../shared/format';
 import { Icon } from '../shared/icon';
 import { LimitsMark } from '../shared/limits-mark';
 import { LoadProblem } from '../shared/load-problem';
@@ -67,8 +67,7 @@ export class OverviewPage {
 
 function cell(room: Room, now: Date): Cell {
   const at = room.latestReadingAt;
-  const today = at?.toDateString() === now.toDateString();
-  const lastReading = at ? (today ? timeWithSeconds(at) : dayAndTime(at, now)) : null;
+  const lastReading = at && timeOrDay(at, now, timeWithSeconds);
 
   const reading =
     room.currentTemperature === null

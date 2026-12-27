@@ -1,4 +1,11 @@
-import { dayAndTime, spokenTemperature, temperature, time, timeWithSeconds } from './format';
+import {
+  dayAndTime,
+  spokenTemperature,
+  temperature,
+  time,
+  timeOrDay,
+  timeWithSeconds,
+} from './format';
 
 describe('temperature', () => {
   it.each([
@@ -43,5 +50,13 @@ describe('times', () => {
 
   it('adds the year when it is not this year', () => {
     expect(dayAndTime(new Date(2025, 11, 27, 14, 32), afternoon)).toBe('27 Dec 2025 14:32');
+  });
+
+  it('leaves the word today out where the time says enough', () => {
+    expect(timeOrDay(night, afternoon)).toBe('03:04');
+    expect(timeOrDay(night, afternoon, timeWithSeconds)).toBe('03:04:05');
+    expect(timeOrDay(new Date(2026, 11, 26, 22, 10, 5), afternoon, timeWithSeconds)).toBe(
+      '26 Dec 22:10',
+    );
   });
 });

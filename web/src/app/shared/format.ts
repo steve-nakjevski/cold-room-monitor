@@ -20,7 +20,7 @@ export function timeWithSeconds(at: Date): string {
 }
 
 export function dayAndTime(at: Date, now: Date): string {
-  if (at.toDateString() === now.toDateString()) {
+  if (sameDay(at, now)) {
     return `Today ${time(at)}`;
   }
 
@@ -28,6 +28,15 @@ export function dayAndTime(at: Date, now: Date): string {
   return at.getFullYear() === now.getFullYear()
     ? `${day} ${time(at)}`
     : `${day} ${at.getFullYear()} ${time(at)}`;
+}
+
+/** The time alone while it can only mean today. */
+export function timeOrDay(at: Date, now: Date, today = time): string {
+  return sameDay(at, now) ? today(at) : dayAndTime(at, now);
+}
+
+function sameDay(one: Date, other: Date): boolean {
+  return one.toDateString() === other.toDateString();
 }
 
 function twoDigits(value: number): string {
