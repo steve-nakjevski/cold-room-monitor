@@ -79,7 +79,21 @@ public sealed class Room
             }
         }
 
+        if (now - reading.MeasuredAt < AlarmRules.Silence)
+        {
+            OpenAlarm(AlarmType.NoData)?.End(now);
+        }
+
         return Result.Success;
+    }
+
+    public void CheckSilence(DateTimeOffset now)
+    {
+        var lastHeard = LatestReadingAt ?? CreatedAt;
+        if (now - lastHeard >= AlarmRules.Silence)
+        {
+            Start(AlarmType.NoData, lastHeard + AlarmRules.Silence);
+        }
     }
 
     private bool IsAllowed(decimal temperature) =>

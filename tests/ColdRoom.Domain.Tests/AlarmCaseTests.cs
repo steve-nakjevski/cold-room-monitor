@@ -4,6 +4,7 @@ using System.Text.Json;
 namespace ColdRoom.Domain.Tests;
 
 // Runs the cases in tests/alarm-cases.json. Times in the file are minutes:seconds from the start.
+// A step is a reading that arrives, or a check for silence.
 public sealed class AlarmCaseTests
 {
     private static readonly DateTimeOffset Start = new(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
@@ -26,7 +27,13 @@ public sealed class AlarmCaseTests
 
         foreach (var step in alarmCase.Steps)
         {
-            var reading = new Reading(room.Id, Time(step.Measured ?? step.At), step.Reading);
+            if (step.Check)
+            {
+                room.CheckSilence(Time(step.At));
+                continue;
+            }
+
+            var reading = new Reading(room.Id, Time(step.Measured ?? step.At), step.Reading!.Value);
             room.Record(reading, Time(step.At));
         }
 
@@ -48,7 +55,7 @@ public sealed class AlarmCaseTests
 
     private sealed record CaseRoom(decimal Lowest, decimal Highest);
 
-    private sealed record Step(string At, string? Measured, decimal Reading);
+    private sealed record Step(string At, string? Measured, decimal? Reading, bool Check);
 
     private sealed record Expectation(decimal? CurrentTemperature, List<ExpectedAlarm> Alarms);
 
