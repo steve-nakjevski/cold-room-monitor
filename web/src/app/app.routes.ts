@@ -13,7 +13,13 @@ export const routes: Routes = [
     path: '',
     component: Shell,
     canActivate: [loggedIn],
-    children: [{ path: '', component: OverviewPage }],
+    children: [
+      { path: '', component: OverviewPage },
+      {
+        path: 'rooms/:id',
+        loadComponent: () => import('./room/room-page').then((file) => file.RoomPage),
+      },
+    ],
   },
   { path: '**', redirectTo: '' },
 ];
