@@ -15,6 +15,11 @@ const fiveInTrouble: Trouble = {
   9: { state: 'noData', difference: 0.4 },
 };
 
+/** The collector has stopped. */
+const nothingArrives: Trouble = Object.fromEntries(
+  Array.from({ length: 12 }, (_, index) => [index + 1, { state: 'noData', difference: 0 }]),
+);
+
 const farOutside: Trouble = {
   4: { state: 'alarm', difference: 30 },
   8: { state: 'alarm', difference: -30 },
@@ -90,6 +95,7 @@ function misplacedMarks(page: Page): Promise<string[]> {
 for (const [name, trouble] of [
   ['all rooms normal', noTrouble],
   ['five rooms in trouble', fiveInTrouble],
+  ['no data from any room', nothingArrives],
 ] as const) {
   test(`The overview fits a window of 1366 x 650 with ${name}`, async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'desktop', 'This is about the window on a desk.');
