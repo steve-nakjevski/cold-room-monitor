@@ -120,6 +120,8 @@ measured order. The test fails without the first setting, and without the second
 
 ## What phase 3 must do
 
+Phase 3 is done. [0003](0003-server.md) says how the server does each of these.
+
 - **The server uses a fixed client id and a session that does not expire.** The broker keeps
   readings only for a session it knows. With a new client id, or a clean start, the server gets
   nothing that was sent while it was away.
