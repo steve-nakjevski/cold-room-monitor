@@ -1,5 +1,8 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using ColdRoom.Api.Auth;
 using ColdRoom.Api.Receiving;
+using ColdRoom.Api.Rooms;
 using ColdRoom.Api.Silence;
 using ColdRoom.Application;
 using ColdRoom.Infrastructure;
@@ -10,6 +13,8 @@ builder.Services.AddInfrastructure();
 builder.Services.AddApplication();
 builder.Services.AddLogin();
 builder.Services.AddProblemDetails();
+builder.Services.ConfigureHttpJsonOptions(options =>
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase)));
 builder.Services.Configure<BrokerOptions>(builder.Configuration.GetSection(BrokerOptions.SectionName));
 builder.Services.AddHostedService<ReadingReceiver>();
 builder.Services.AddHostedService<SilenceLoop>();
@@ -23,6 +28,7 @@ app.UseAuthorization();
 
 var api = app.MapGroup("/api").AddEndpointFilter<AntiforgeryFilter>();
 api.MapAuth();
+api.MapRooms();
 
 await app.Services.PrepareDatabaseAsync(app.Lifetime.ApplicationStopping);
 

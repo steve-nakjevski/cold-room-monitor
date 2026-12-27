@@ -90,6 +90,22 @@ public sealed class TestSite(DatabaseFixture databases, BrokerFixture broker) : 
         return await database.Rooms.Include(room => room.Alarms).SingleAsync(room => room.Id == id, cancellationToken);
     }
 
+    /// <summary>Puts a room into the state a test needs, with the rules of the room itself.</summary>
+    public async Task ChangeRoomAsync(int id, Action<Room> change, CancellationToken cancellationToken)
+    {
+        await using var database = Database();
+        var room = await database.Rooms.Include(room => room.Alarms).SingleAsync(room => room.Id == id, cancellationToken);
+        change(room);
+        await database.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task AddReadingsAsync(CancellationToken cancellationToken, params Reading[] readings)
+    {
+        await using var database = Database();
+        database.Readings.AddRange(readings);
+        await database.SaveChangesAsync(cancellationToken);
+    }
+
     public async Task<bool> DatabaseExistsAsync(CancellationToken cancellationToken)
     {
         var name = new NpgsqlConnectionStringBuilder(ConnectionString).Database;

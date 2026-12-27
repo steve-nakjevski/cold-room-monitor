@@ -1,4 +1,5 @@
 using ColdRoom.Application.Readings;
+using ColdRoom.Application.Rooms;
 using ColdRoom.Application.Silence;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -11,6 +12,9 @@ public static class ApplicationServices
         services.AddSingleton<WriteLock>();
         services.AddScoped<RecordReadingHandler>();
         services.AddScoped<CheckSilenceHandler>();
+        services.AddScoped<ListRoomsHandler>();
+        services.AddScoped<GetRoomHandler>();
+        services.AddScoped<ListReadingsHandler>();
 
         return services;
     }
