@@ -39,8 +39,8 @@ export abstract class Backend {
   abstract confirmAlarm(id: number, note: string): Promise<ConfirmResult>;
 
   abstract readonly connection: Signal<ConnectionState>;
-  /** Tries once. The state says how it went. */
-  abstract connect(): void;
+  /** Tries once and is done when the try is over. The state says how it went. */
+  abstract connect(): Promise<void>;
   abstract disconnect(): Promise<void>;
   /** Both return the function that stops the listening. */
   abstract onRoomChanged(listener: (roomId: number) => void): () => void;

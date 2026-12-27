@@ -179,4 +179,37 @@ describe('Auth', () => {
       expect(router.url).toBe('/');
     });
   });
+
+  describe('stillLoggedIn', () => {
+    beforeEach(async () => {
+      await auth.load();
+      backend.calls.length = 0;
+    });
+
+    it('is true while the server knows the user', async () => {
+      await expect(auth.stillLoggedIn()).resolves.toBe(true);
+
+      expect(backend.calls).toEqual(['session']);
+      expect(auth.session()).toEqual({ email: 'maria@example.com' });
+    });
+
+    it('closes the live connection and shows the login page when the login is over', async () => {
+      backend.currentSession = null;
+
+      await expect(auth.stillLoggedIn()).resolves.toBe(false);
+
+      expect(backend.calls).toEqual(['session', 'disconnect']);
+      expect(auth.session()).toBeNull();
+      expect(router.url).toBe('/login');
+    });
+
+    it('passes on that the server did not answer', async () => {
+      backend.failure = new NoAnswerError();
+
+      await expect(auth.stillLoggedIn()).rejects.toBeInstanceOf(NoAnswerError);
+
+      expect(auth.session()).toEqual({ email: 'maria@example.com' });
+      expect(router.url).toBe('/');
+    });
+  });
 });

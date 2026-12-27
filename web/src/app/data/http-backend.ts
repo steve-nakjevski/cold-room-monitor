@@ -181,7 +181,7 @@ export class HttpBackend extends Backend {
     }
   }
 
-  connect(): void {
+  async connect(): Promise<void> {
     if (this.live) {
       return;
     }
@@ -192,14 +192,14 @@ export class HttpBackend extends Backend {
     live.on('roomChanged', (id) => this.roomListeners.forEach((listener) => listener(id)));
     live.on('alarmChanged', (id) => this.alarmListeners.forEach((listener) => listener(id)));
     live.onclose(() => this.lose(live));
-    live.start().then(
-      () => {
-        if (this.live === live) {
-          this.state.set('connected');
-        }
-      },
-      () => this.lose(live),
-    );
+    try {
+      await live.start();
+      if (this.live === live) {
+        this.state.set('connected');
+      }
+    } catch {
+      this.lose(live);
+    }
   }
 
   async disconnect(): Promise<void> {

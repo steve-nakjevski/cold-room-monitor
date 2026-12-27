@@ -5,6 +5,9 @@
     </a>
     <a routerLink="/alarms" [attr.aria-current]="onAlarms() ? 'page' : null">
       <app-icon name="alarm" [size]="22" />Alarms
+      @if (alarmCount() > 0) {
+        <span class="count">{{ alarmCount() }}<span class="visually-hidden"> open</span></span>
+      }
     </a>
   </nav>
 
@@ -21,6 +24,21 @@
     <app-icon name="noData" [size]="18" />Could not log out. Try again.
   </p>
 }
+
+<div role="status">
+  @if (connectionLost()) {
+    <p class="lost">
+      <app-icon name="connectionLost" [size]="20" />
+      <span>
+        <b>Live connection lost.</b> These numbers may be old.
+        @if (lastUpdate(); as at) {
+          Last update {{ at }}.
+        }
+        Trying to connect again.
+      </span>
+    </p>
+  }
+</div>
 
 <main>
   <router-outlet />

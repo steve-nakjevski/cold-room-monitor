@@ -36,6 +36,18 @@ nav app-icon {
   display: none;
 }
 
+.count {
+  min-width: 22px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--on-shell);
+  color: var(--shell);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
 .who {
   display: flex;
   align-items: center;
@@ -72,6 +84,19 @@ nav app-icon {
   color: var(--alarm);
   font-size: 0.9375rem;
   font-weight: 600;
+}
+
+.lost {
+  display: flex;
+  gap: 10px;
+  padding: 10px 24px;
+  background: var(--ink);
+  color: var(--board);
+  font-size: 0.9375rem;
+
+  app-icon {
+    flex: none;
+  }
 }
 
 // On a phone the two lists move to a bar at the thumb.
@@ -111,11 +136,17 @@ nav app-icon {
     display: inline-flex;
   }
 
+  .count {
+    background: var(--print);
+    color: var(--on-print);
+  }
+
   .email {
     display: none;
   }
 
-  .problem {
+  .problem,
+  .lost {
     padding: 10px 16px;
   }
 

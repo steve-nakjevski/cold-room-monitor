@@ -366,6 +366,19 @@ describe('HttpBackend', () => {
       expect(backend.connection()).toBe('lost');
     });
 
+    it('is done connecting only when the try is over', async () => {
+      let over = false;
+      void backend.connect().then(() => (over = true));
+      await Promise.resolve();
+      expect(over).toBe(false);
+
+      connections[0].failStart();
+      await new Promise((resolve) => setTimeout(resolve));
+
+      expect(over).toBe(true);
+      expect(backend.connection()).toBe('lost');
+    });
+
     it('is lost when the connection drops', async () => {
       backend.connect();
       connections[0].finishStart();

@@ -125,9 +125,10 @@ export class FakeBackend extends Backend {
     });
   }
 
-  connect(): void {
+  connect(): Promise<void> {
     this.calls.push('connect');
     this.state.set(this.connectsTo);
+    return Promise.resolve();
   }
 
   disconnect(): Promise<void> {

@@ -43,7 +43,7 @@ export class Auth {
       await this.backend.logout();
     } catch (error) {
       if (!(error instanceof NotLoggedInError)) {
-        this.backend.connect();
+        void this.backend.connect();
         return false;
       }
     }
@@ -64,10 +64,20 @@ export class Auth {
     }
   }
 
+  /** Asks the server again. When nobody is logged in any more, it shows the login page. */
+  async stillLoggedIn(): Promise<boolean> {
+    if (await this.backend.session()) {
+      return true;
+    }
+    await this.backend.disconnect();
+    await this.end();
+    return false;
+  }
+
   private start(session: Session | null): void {
     this.current.set(session);
     if (session) {
-      this.backend.connect();
+      void this.backend.connect();
     }
   }
 
