@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/ColdRoom.Collector/ColdRoom.Collector.csproj" />
     <Project Path="src/ColdRoom.Contracts/ColdRoom.Contracts.csproj" />
     <Project Path="src/ColdRoom.Domain/ColdRoom.Domain.csproj" />
   </Folder>

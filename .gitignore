@@ -3,3 +3,5 @@ obj/
 .vs/
 *.user
 TestResults/
+collector.db
+collector.db-journal
