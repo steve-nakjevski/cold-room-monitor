@@ -1,10 +1,10 @@
 <app-top-bar>
   <nav aria-label="Main">
     <a routerLink="/" [attr.aria-current]="onAlarms() ? null : 'page'">
-      <app-icon name="rooms" [size]="22" />Rooms
+      <app-icon name="rooms" [size]="20" />Rooms
     </a>
     <a routerLink="/alarms" [attr.aria-current]="onAlarms() ? 'page' : null">
-      <app-icon name="alarm" [size]="22" />Alarms
+      <app-icon name="alarm" [size]="20" />Alarms
       @if (alarmCount() > 0) {
         <span class="count">{{ alarmCount() }}<span class="visually-hidden"> open</span></span>
       }
@@ -13,7 +13,7 @@
 
   <div class="who">
     <span class="email">{{ session()?.email }}</span>
-    <button matButton="outlined" type="button" (click)="logOut()">
+    <button matButton type="button" (click)="logOut()">
       <app-icon name="logOut" [size]="18" />Log out
     </button>
   </div>
