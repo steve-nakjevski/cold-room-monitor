@@ -7,7 +7,7 @@ services:
       COLLECTOR_PASSWORD: collector-local
       SERVER_PASSWORD: server-local
     ports:
-      - "127.0.0.1:1883:1883"
+      - "127.0.0.1:${BROKER_PORT:-1883}:1883"
     volumes:
       - ./broker:/mosquitto/config:ro
       - broker-data:/mosquitto/data
@@ -21,9 +21,13 @@ services:
       POSTGRES_PASSWORD: coldroom-local
       POSTGRES_DB: coldroom
     ports:
-      - "127.0.0.1:5433:5432"
+      - "127.0.0.1:${DATABASE_PORT:-5433}:5432"
     volumes:
       - database-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "coldroom", "-d", "coldroom"]
+      interval: 2s
+      retries: 30
     restart: unless-stopped
 
 volumes:

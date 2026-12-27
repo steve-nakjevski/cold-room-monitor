@@ -1,0 +1,19 @@
+{
+  "name": "cold-room-monitor-e2e",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc"
+  },
+  "packageManager": "npm@11.8.0",
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/node": "^26.6.12",
+    "prettier": "^3.8.1",
+    "typescript": "~6.0.2"
+  }
+}

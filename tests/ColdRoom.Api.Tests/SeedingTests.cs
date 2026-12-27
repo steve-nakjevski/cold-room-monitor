@@ -127,7 +127,7 @@ public sealed class SeedingTests(DatabaseFixture databases, BrokerFixture broker
             Shipped.Api("appsettings.Development.json")["ConnectionStrings:Database"]);
 
         Assert.Equal("127.0.0.1", connection.Host);
-        Assert.Contains($"\"127.0.0.1:{connection.Port}:5432\"", compose);
+        Assert.Contains($"\"127.0.0.1:${{DATABASE_PORT:-{connection.Port}}}:5432\"", compose);
         Assert.Contains($"POSTGRES_USER: {connection.Username}", compose);
         Assert.Contains($"POSTGRES_PASSWORD: {connection.Password}", compose);
         Assert.Contains($"POSTGRES_DB: {connection.Database}", compose);

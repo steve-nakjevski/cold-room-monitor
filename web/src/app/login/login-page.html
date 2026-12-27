@@ -1,0 +1,49 @@
+<app-top-bar />
+
+<main>
+  <form class="card" novalidate (submit)="logIn(); $event.preventDefault()">
+    <h1>Log in</h1>
+
+    <div class="field">
+      <label for="email">Email</label>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <input
+          matInput
+          id="email"
+          type="email"
+          autocomplete="username"
+          autocapitalize="none"
+          spellcheck="false"
+          [formField]="form.email"
+        />
+        @for (error of form.email().errors(); track error.kind) {
+          <mat-error>{{ error.message }}</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <div class="field">
+      <label for="password">Password</label>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <input
+          matInput
+          id="password"
+          type="password"
+          autocomplete="current-password"
+          [formField]="form.password"
+        />
+        @for (error of form.password().errors(); track error.kind) {
+          <mat-error>{{ error.message }}</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    @if (problem(); as text) {
+      <p class="problem" role="alert"><app-icon name="noData" [size]="18" />{{ text }}</p>
+    }
+
+    <button matButton="filled" type="submit">
+      {{ form().submitting() ? 'Logging in...' : 'Log in' }}
+    </button>
+  </form>
+</main>

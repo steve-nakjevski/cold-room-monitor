@@ -1,0 +1,47 @@
+<form novalidate (submit)="confirm(); $event.preventDefault()">
+  <div class="heading">
+    <label [for]="'note-' + alarm().id">Note</label>
+    <span class="second" [id]="'hint-' + alarm().id">
+      What happened and what you did. Needed to confirm.
+    </span>
+  </div>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <textarea
+      #area
+      matInput
+      rows="2"
+      [id]="'note-' + alarm().id"
+      [aria-describedby]="'hint-' + alarm().id"
+      [formField]="form.note"
+    ></textarea>
+    @for (error of form.note().errors(); track error.kind) {
+      <mat-error>{{ error.message }}</mat-error>
+    }
+  </mat-form-field>
+
+  @if (settled(); as settled) {
+    <p
+      class="message"
+      [class.problem]="!settled.own"
+      [attr.role]="settled.own ? 'status' : 'alert'"
+    >
+      <app-icon [name]="settled.own ? 'normal' : 'noData'" [size]="18" />{{ settled.text }}
+    </p>
+  } @else if (problem(); as text) {
+    <p class="message problem" role="alert"><app-icon name="noData" [size]="18" />{{ text }}</p>
+  }
+
+  <div class="actions">
+    @if (settled()) {
+      <button matButton="outlined" type="button" (click)="closed.emit()">Close</button>
+    } @else {
+      <span class="count second" [class.problem]="length() > longestNote">
+        {{ length() }} / {{ longestNote }}
+      </span>
+      <button matButton type="button" (click)="closed.emit()">Cancel</button>
+      <button matButton="filled" type="submit">
+        {{ form().submitting() ? 'Confirming...' : 'Confirm alarm' }}
+      </button>
+    }
+  </div>
+</form>

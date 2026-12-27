@@ -1,0 +1,83 @@
+<a class="back" routerLink="/"><app-icon name="back" [size]="18" />Rooms</a>
+
+@if (room(); as room) {
+  <div class="title-row">
+    <h1>
+      <span class="room-number">{{ room.id }}</span> {{ room.name }}
+    </h1>
+    <app-state-badge [state]="room.state" />
+  </div>
+} @else {
+  <h1>Room {{ number }}</h1>
+}
+
+@if (room(); as room) {
+  <div class="columns">
+    <section class="card facts" [attr.data-state]="room.state" aria-labelledby="now">
+      <h2 id="now">Now</h2>
+      <app-temperature [value]="room.currentTemperature" />
+      <app-limits-mark
+        [lowest]="room.lowestAllowed"
+        [highest]="room.highestAllowed"
+        [temperature]="room.currentTemperature"
+        [state]="room.state"
+      />
+      @if (facts(); as facts) {
+        <dl>
+          <dt>Allowed</dt>
+          <dd>{{ facts.allowed }}</dd>
+          @if (facts.lastReading; as at) {
+            <dt>Last reading</dt>
+            <dd>{{ at }}</dd>
+          }
+          @if (facts.alarms.length > 0) {
+            <dt>Alarm</dt>
+            <dd>
+              @for (alarm of facts.alarms; track alarm.id) {
+                <span class="alarm">{{ alarm.text }}</span>
+              }
+              <a class="see-alarms" routerLink="/alarms">See alarms</a>
+            </dd>
+          }
+        </dl>
+      }
+    </section>
+
+    @if (chart.hasValue()) {
+      <section class="card history" aria-labelledby="history">
+        <h2 id="history">Last 24 hours</h2>
+        <app-temperature-chart
+          [readings]="chart.value().readings"
+          [lowestAllowed]="room.lowestAllowed"
+          [highestAllowed]="room.highestAllowed"
+          [until]="chart.value().at"
+        />
+      </section>
+    } @else if (chart.error()) {
+      <app-load-problem (again)="loadAgain()">Could not load the readings.</app-load-problem>
+    } @else {
+      <div class="card history" aria-busy="true">
+        <span class="visually-hidden">Loading the readings</span>
+        <span class="skeleton title"></span>
+        <span class="skeleton plot"></span>
+      </div>
+    }
+  </div>
+} @else if (loaded.hasValue()) {
+  <p class="card empty">There is no room with this number.</p>
+} @else if (loaded.error()) {
+  <app-load-problem (again)="loadAgain()">Could not load the room.</app-load-problem>
+} @else {
+  <div class="columns" aria-busy="true">
+    <span class="visually-hidden">Loading the room</span>
+    <div class="card facts">
+      <span class="skeleton title"></span>
+      <span class="skeleton number"></span>
+      <span class="skeleton title"></span>
+    </div>
+    <div class="card history">
+      <span class="skeleton title"></span>
+      <span class="skeleton plot"></span>
+    </div>
+  </div>
+}

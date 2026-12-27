@@ -1,0 +1,111 @@
+@if (summary(); as summary) {
+  <div class="drawing">
+    @if (width() > 0) {
+      <svg
+        role="img"
+        [attr.aria-label]="'Temperature in the last 24 hours. ' + summary"
+        [attr.width]="width()"
+        [attr.height]="height()"
+      >
+        <defs>
+          <clipPath id="inside-limits">
+            <rect
+              [attr.x]="margin.left"
+              [attr.y]="inside().top"
+              [attr.width]="plot().width + overlap"
+              [attr.height]="inside().height"
+            />
+          </clipPath>
+          <clipPath id="outside-limits">
+            <rect
+              [attr.x]="margin.left"
+              [attr.y]="margin.top"
+              [attr.width]="plot().width + overlap"
+              [attr.height]="outside().above"
+            />
+            <rect
+              [attr.x]="margin.left"
+              [attr.y]="outside().below"
+              [attr.width]="plot().width + overlap"
+              [attr.height]="outside().belowHeight"
+            />
+          </clipPath>
+        </defs>
+
+        @for (tick of temperatureTicks(); track tick.text) {
+          <line
+            class="grid"
+            [attr.x1]="margin.left"
+            [attr.x2]="plot().right"
+            [attr.y1]="tick.y"
+            [attr.y2]="tick.y"
+          />
+          <text class="temperature-tick" [attr.x]="margin.left - 8" [attr.y]="tick.y + 4">
+            {{ tick.text }}
+          </text>
+        }
+        @for (hour of hours(); track hour.x) {
+          <line
+            class="axis"
+            [attr.x1]="hour.x"
+            [attr.x2]="hour.x"
+            [attr.y1]="plot().bottom"
+            [attr.y2]="plot().bottom + 5"
+          />
+          <text class="hour-tick" [attr.x]="hour.x" [attr.y]="height() - 7">{{ hour.text }}</text>
+        }
+
+        <rect
+          class="band"
+          [attr.x]="margin.left"
+          [attr.y]="limits().top"
+          [attr.width]="plot().width"
+          [attr.height]="limits().height"
+        />
+        <line
+          class="limit"
+          [attr.x1]="margin.left"
+          [attr.x2]="plot().right"
+          [attr.y1]="limits().top"
+          [attr.y2]="limits().top"
+        />
+        <line
+          class="limit"
+          [attr.x1]="margin.left"
+          [attr.x2]="plot().right"
+          [attr.y1]="limits().bottom"
+          [attr.y2]="limits().bottom"
+        />
+
+        @for (gap of gaps(); track gap.x) {
+          <rect
+            class="gap"
+            [attr.x]="gap.x"
+            [attr.y]="margin.top"
+            [attr.width]="gap.width"
+            [attr.height]="plot().height"
+          />
+        }
+        <path class="line inside" clip-path="url(#inside-limits)" [attr.d]="line()" />
+        <path class="line outside" clip-path="url(#outside-limits)" [attr.d]="line()" />
+        <line
+          class="axis"
+          [attr.x1]="margin.left"
+          [attr.x2]="plot().right"
+          [attr.y1]="plot().bottom"
+          [attr.y2]="plot().bottom"
+        />
+
+        <text class="limit-label" [attr.x]="margin.left + 6" [attr.y]="limits().top - 6">
+          Highest allowed {{ temperature(highestAllowed()) }} °C
+        </text>
+        <text class="limit-label" [attr.x]="margin.left + 6" [attr.y]="limits().bottom + 15">
+          Lowest allowed {{ temperature(lowestAllowed()) }} °C
+        </text>
+      </svg>
+    }
+  </div>
+  <p class="second">{{ summary }}</p>
+} @else {
+  <p class="second">No readings in the last 24 hours.</p>
+}

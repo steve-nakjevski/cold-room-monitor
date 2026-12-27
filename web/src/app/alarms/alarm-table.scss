@@ -1,0 +1,173 @@
+table {
+  width: 100%;
+  border-spacing: 0;
+  table-layout: fixed;
+  font-size: 0.9375rem;
+}
+
+th {
+  box-sizing: border-box;
+  padding: 10px 16px;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-align: left;
+}
+
+th:first-child {
+  width: 17%;
+}
+
+th:nth-child(2) {
+  width: 148px;
+}
+
+th:nth-child(3),
+th:nth-child(4) {
+  width: 132px;
+}
+
+th:nth-child(5) {
+  width: 19%;
+}
+
+td {
+  box-sizing: border-box;
+  height: 60px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--rule);
+  overflow-wrap: anywhere;
+}
+
+.room a {
+  color: inherit;
+  text-decoration-color: transparent;
+
+  &:hover {
+    text-decoration-color: currentcolor;
+  }
+}
+
+.type app-icon {
+  margin-right: 8px;
+  vertical-align: -4px;
+}
+
+.name {
+  display: none;
+}
+
+.ongoing {
+  color: var(--alarm);
+  font-weight: 600;
+}
+
+.when {
+  white-space: nowrap;
+}
+
+.waiting {
+  color: var(--ink-2);
+}
+
+.note .value {
+  white-space: pre-line;
+}
+
+.form-open td {
+  background: var(--alarm-bg);
+}
+
+.form-open:last-child tr:last-child td {
+  border-radius: 0 0 11px 11px;
+}
+
+.form {
+  height: auto;
+  padding-bottom: 16px;
+  border-top: 0;
+}
+
+@media (max-width: 900px) {
+  table,
+  tbody,
+  tr,
+  td {
+    display: block;
+  }
+
+  table {
+    border: 0;
+    background: none;
+  }
+
+  thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  tbody {
+    padding: 12px 14px;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    background: var(--label);
+
+    & + & {
+      margin-top: 10px;
+    }
+
+    &.form-open {
+      background: var(--alarm-bg);
+    }
+  }
+
+  tr:first-child {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px 12px;
+  }
+
+  td,
+  .form-open:last-child tr:last-child td {
+    height: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+
+  td:nth-child(n + 3) {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: 88px minmax(0, 1fr);
+  }
+
+  .room,
+  .type {
+    margin-bottom: 4px;
+  }
+
+  .name {
+    display: block;
+    color: var(--ink-2);
+  }
+
+  .note button {
+    grid-column: 1 / -1;
+    height: 44px;
+    margin-top: 6px;
+  }
+
+  .note:empty {
+    display: none;
+  }
+
+  tr:last-child td.form {
+    display: block;
+    margin-top: 12px;
+    padding: 0;
+  }
+}

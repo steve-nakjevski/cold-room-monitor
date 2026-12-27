@@ -1,0 +1,9 @@
+{
+  "/api": {
+    "target": "http://localhost:5081"
+  },
+  "/hubs": {
+    "target": "http://localhost:5081",
+    "ws": true
+  }
+}

@@ -1,0 +1,45 @@
+<app-top-bar>
+  <nav aria-label="Main">
+    <a routerLink="/" [attr.aria-current]="onAlarms() ? null : 'page'">
+      <app-icon name="rooms" [size]="22" />Rooms
+    </a>
+    <a routerLink="/alarms" [attr.aria-current]="onAlarms() ? 'page' : null">
+      <app-icon name="alarm" [size]="22" />Alarms
+      @if (alarmCount() > 0) {
+        <span class="count">{{ alarmCount() }}<span class="visually-hidden"> open</span></span>
+      }
+    </a>
+  </nav>
+
+  <div class="who">
+    <span class="email">{{ session()?.email }}</span>
+    <button matButton="outlined" type="button" (click)="logOut()">
+      <app-icon name="logOut" [size]="18" />Log out
+    </button>
+  </div>
+</app-top-bar>
+
+@if (logOutFailed()) {
+  <p class="problem" role="alert">
+    <app-icon name="noData" [size]="18" />Could not log out. Try again.
+  </p>
+}
+
+<div role="status">
+  @if (connectionLost()) {
+    <p class="lost">
+      <app-icon name="connectionLost" [size]="20" />
+      <span>
+        <b>Live connection lost.</b> These numbers may be old.
+        @if (lastUpdate(); as at) {
+          Last update {{ at }}.
+        }
+        Trying to connect again.
+      </span>
+    </p>
+  }
+</div>
+
+<main>
+  <router-outlet />
+</main>
