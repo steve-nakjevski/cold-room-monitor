@@ -1,0 +1,6 @@
+# The collector only sends readings. The server only reads them.
+user collector
+topic write coldroom/rooms/+/readings
+
+user server
+topic read coldroom/rooms/+/readings
