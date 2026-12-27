@@ -90,9 +90,7 @@ public sealed class ReadingSenderTests(BrokerFixture broker) : IDisposable
 
     private ReadingSender Sender(Action<BrokerOptions>? change = null)
     {
-        var options = new CollectorOptions { DatabasePath = _database.Path };
-        options.Broker.Port = broker.Port;
-        options.Broker.Password = BrokerFixture.CollectorPassword;
+        var options = TestSending.Options(broker, _database);
         change?.Invoke(options.Broker);
 
         return new ReadingSender(_database.Outbox(), Options.Create(options), _logger);

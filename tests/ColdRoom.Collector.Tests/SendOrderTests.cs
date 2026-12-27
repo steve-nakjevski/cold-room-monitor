@@ -25,7 +25,7 @@ public sealed class SendOrderTests(BrokerFixture broker) : IDisposable
         await _database.Outbox().AddAsync([Reading(1, round: 3), Reading(2, round: 2), Reading(1, round: 1)], Ct);
         using var sender = Sender();
 
-        await SendAllAsync(sender);
+        await sender.SendAllAsync(Ct);
 
         await subscriber.CountAsync(6, Ct);
         Assert.Equal(
@@ -49,7 +49,7 @@ public sealed class SendOrderTests(BrokerFixture broker) : IDisposable
         var first = await sender.SendPendingAsync(Ct);
         var fresh = Reading(1, round: 26);
         await _database.Outbox().AddAsync([fresh], Ct);
-        await SendAllAsync(sender);
+        await sender.SendAllAsync(Ct);
 
         Assert.Equal(new SendResult(Sent: 100, Failed: false), first);
         await subscriber.CountAsync(251, Ct);
@@ -69,7 +69,7 @@ public sealed class SendOrderTests(BrokerFixture broker) : IDisposable
         }
 
         using var next = Sender();
-        await SendAllAsync(next);
+        await next.SendAllAsync(Ct);
 
         await subscriber.CountAsync(250, Ct);
         Assert.Equal(saved, subscriber.Received);
@@ -87,23 +87,8 @@ public sealed class SendOrderTests(BrokerFixture broker) : IDisposable
            select Reading(room, round),
     ];
 
-    private static async Task SendAllAsync(ReadingSender sender)
-    {
-        SendResult result;
-        do
-        {
-            result = await sender.SendPendingAsync(Ct);
-            Assert.False(result.Failed);
-        }
-        while (result.Sent > 0);
-    }
-
-    private ReadingSender Sender()
-    {
-        var options = new CollectorOptions { DatabasePath = _database.Path };
-        options.Broker.Port = broker.Port;
-        options.Broker.Password = BrokerFixture.CollectorPassword;
-
-        return new ReadingSender(_database.Outbox(), Options.Create(options), new RecordingLogger<ReadingSender>());
-    }
+    private ReadingSender Sender() => new(
+        _database.Outbox(),
+        Options.Create(TestSending.Options(broker, _database)),
+        new RecordingLogger<ReadingSender>());
 }
