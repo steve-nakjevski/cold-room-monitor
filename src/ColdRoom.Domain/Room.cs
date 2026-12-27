@@ -56,6 +56,8 @@ public sealed class Room
             throw new ArgumentException($"The reading belongs to room {reading.RoomId}, not room {Id}.", nameof(reading));
         }
 
+        var afterGap = LatestReadingAt is { } latest && reading.MeasuredAt - latest >= AlarmRules.Silence;
+
         LatestReadingAt = reading.MeasuredAt;
         CurrentTemperature = reading.Temperature;
 
@@ -66,7 +68,11 @@ public sealed class Room
         }
         else
         {
-            OutsideSince ??= reading.MeasuredAt;
+            if (OutsideSince is null || afterGap)
+            {
+                OutsideSince = reading.MeasuredAt;
+            }
+
             if (reading.MeasuredAt - OutsideSince >= AlarmRules.OutsideLimits)
             {
                 Start(AlarmType.Temperature, OutsideSince.Value + AlarmRules.OutsideLimits);
