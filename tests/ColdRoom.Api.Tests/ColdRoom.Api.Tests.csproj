@@ -21,6 +21,8 @@
   <ItemGroup>
     <None Include="..\..\broker\**" Link="broker\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\compose.yaml" Link="compose.yaml" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\src\ColdRoom.Api\appsettings*.json" Link="api\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\src\ColdRoom.Collector\appsettings*.json" Link="collector\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="ColdRoom.TestSupport" />
