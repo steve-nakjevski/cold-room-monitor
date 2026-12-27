@@ -96,6 +96,32 @@ public sealed class BrokerOutageTests(BrokerFixture broker) : IDisposable
         }
     }
 
+    [Fact]
+    public async Task Readings_sent_before_any_reader_subscribed_wait_and_arrive_in_order()
+    {
+        var saved = Rounds(3, rooms: 10);
+        await _database.Outbox().AddAsync(saved, Ct);
+        using var sender = Sender(TestSending.Options(broker, _database));
+
+        var early = await sender.SendPendingAsync(Ct);
+        var kept = await _database.Outbox().CountAsync(Ct);
+        using var reader = await TestSubscriber.StartAsync(broker, Ct, session: $"server-{Guid.NewGuid():N}");
+        try
+        {
+            await sender.SendAllAsync(Ct);
+
+            Assert.Equal(new SendResult(Sent: 0, Failed: true), early);
+            Assert.Equal(30, kept);
+            await reader.CountAsync(30, Ct);
+            Assert.Equal(saved, reader.Received);
+            Assert.Equal(0, await _database.Outbox().CountAsync(Ct));
+        }
+        finally
+        {
+            await reader.EndSessionAsync(Ct);
+        }
+    }
+
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     /// <summary>The readings of the first rounds in measured order. The fake sensor reads the room number.</summary>

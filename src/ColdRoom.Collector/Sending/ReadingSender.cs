@@ -11,7 +11,7 @@ namespace ColdRoom.Collector.Sending;
 
 /// <summary>
 /// Sends the saved readings to the broker, oldest first, one at a time.
-/// A reading leaves the file only after the broker said it accepted it.
+/// A reading leaves the file only after the broker said it took it for a reader.
 /// </summary>
 public sealed class ReadingSender(Outbox outbox, IOptions<CollectorOptions> options, ILogger<ReadingSender> logger)
     : IDisposable
@@ -76,7 +76,14 @@ public sealed class ReadingSender(Outbox outbox, IOptions<CollectorOptions> opti
 
             // The next reading goes out only after the broker answered this one, so the order is kept.
             var answer = await _client.PublishAsync(message, cancellationToken);
-            if (!answer.IsSuccess)
+
+            // "No matching subscribers" counts as success in MQTT, but the broker has thrown the reading away.
+            if (answer.ReasonCode == MqttClientPublishReasonCode.NoMatchingSubscribers)
+            {
+                return "the broker has no reader for the readings yet";
+            }
+
+            if (answer.ReasonCode != MqttClientPublishReasonCode.Success)
             {
                 return $"the broker refused a reading ({answer.ReasonCode})";
             }

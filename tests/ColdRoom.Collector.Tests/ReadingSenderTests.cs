@@ -18,6 +18,7 @@ public sealed class ReadingSenderTests(BrokerFixture broker) : IDisposable
     [Fact]
     public async Task A_reading_the_broker_accepted_leaves_the_file()
     {
+        using var reader = await TestSubscriber.StartAsync(broker, Ct);
         await _database.Outbox().AddAsync([Reading(4, seconds: 10)], Ct);
         using var sender = Sender();
 
@@ -82,6 +83,20 @@ public sealed class ReadingSenderTests(BrokerFixture broker) : IDisposable
         Assert.Equal(new SendResult(Sent: 0, Failed: true), result);
         Assert.Equal(2, await _database.Outbox().CountAsync(Ct));
         Assert.Contains("NotAuthorized", Assert.Single(_logger.Entries).Message);
+    }
+
+    [Fact]
+    public async Task A_reading_nobody_is_subscribed_for_stays_in_the_file()
+    {
+        // The broker answers "no matching subscribers" and throws the reading away.
+        await _database.Outbox().AddAsync([Reading(4, seconds: 10), Reading(5, seconds: 10)], Ct);
+        using var sender = Sender();
+
+        var result = await sender.SendPendingAsync(Ct);
+
+        Assert.Equal(new SendResult(Sent: 0, Failed: true), result);
+        Assert.Equal(2, await _database.Outbox().CountAsync(Ct));
+        Assert.Contains("no reader", Assert.Single(_logger.Entries).Message);
     }
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
