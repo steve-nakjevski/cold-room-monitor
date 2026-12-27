@@ -19,9 +19,13 @@ public sealed class TestDatabase
         return database;
     }
 
-    public AppDbContext Context(params IInterceptor[] interceptors) => new(
+    public AppDbContext Context(params IInterceptor[] interceptors) => new(Options(interceptors));
+
+    public GatedDbContext GatedContext() => new(Options());
+
+    private DbContextOptions<AppDbContext> Options(params IInterceptor[] interceptors) =>
         new DbContextOptionsBuilder<AppDbContext>()
             .UseNpgsql(ConnectionString)
             .AddInterceptors(interceptors)
-            .Options);
+            .Options;
 }

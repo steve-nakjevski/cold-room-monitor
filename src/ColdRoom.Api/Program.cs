@@ -1,4 +1,5 @@
 using ColdRoom.Api.Receiving;
+using ColdRoom.Api.Silence;
 using ColdRoom.Application;
 using ColdRoom.Infrastructure;
 
@@ -8,6 +9,7 @@ builder.Services.AddInfrastructure();
 builder.Services.AddApplication();
 builder.Services.Configure<BrokerOptions>(builder.Configuration.GetSection(BrokerOptions.SectionName));
 builder.Services.AddHostedService<ReadingReceiver>();
+builder.Services.AddHostedService<SilenceLoop>();
 
 var app = builder.Build();
 

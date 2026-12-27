@@ -1,3 +1,4 @@
+using ColdRoom.Application;
 using ColdRoom.Application.Readings;
 using ColdRoom.Contracts;
 using ColdRoom.Domain;
@@ -309,7 +310,7 @@ public sealed class RecordReadingTests(DatabaseFixture fixture) : IAsyncLifetime
     private async Task<RecordReadingResult> HandleAsync(ReadingMessage message)
     {
         await using var context = _database.Context();
-        return await new RecordReadingHandler(context, _clock).HandleAsync(message, Ct);
+        return await new RecordReadingHandler(context, _clock, new WriteLock()).HandleAsync(message, Ct);
     }
 
     // One warm reading a minute. The alarm starts with the reading 10 minutes after the first.

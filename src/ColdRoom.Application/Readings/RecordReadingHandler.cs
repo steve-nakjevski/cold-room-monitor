@@ -20,7 +20,7 @@ public sealed record RecordReadingResult(RecordReadingOutcome Outcome, IReadOnly
     public static RecordReadingResult Skipped(RecordReadingOutcome outcome) => new(outcome, []);
 }
 
-public sealed class RecordReadingHandler(IAppDbContext db, TimeProvider clock)
+public sealed class RecordReadingHandler(IAppDbContext db, TimeProvider clock, WriteLock writeLock)
 {
     // No sensor in a food warehouse reads outside this. The column holds it with room to spare.
     public const decimal LowestTemperature = -100m;
@@ -34,6 +34,8 @@ public sealed class RecordReadingHandler(IAppDbContext db, TimeProvider clock)
         }
 
         var reading = new Reading(message.RoomId, ToMicroseconds(message.MeasuredAt), message.Temperature);
+
+        using var writing = await writeLock.EnterAsync(cancellationToken);
 
         var room = await db.Rooms
             .Include(room => room.Alarms.Where(alarm => alarm.EndedAt == null))
