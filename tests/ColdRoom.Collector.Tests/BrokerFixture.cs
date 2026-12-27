@@ -54,7 +54,7 @@ public sealed class BrokerFixture : IAsyncLifetime
         return username is null ? builder : builder.WithCredentials(username, password);
     }
 
-    private static int FreePort()
+    public static int FreePort()
     {
         using var listener = new TcpListener(IPAddress.Loopback, 0);
         listener.Start();
