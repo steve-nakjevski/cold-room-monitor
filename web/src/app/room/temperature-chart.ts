@@ -9,7 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { Reading } from '../data/reading.model';
-import { temperature, time } from '../shared/format';
+import { temperature, time, timeOrDay } from '../shared/format';
 import { onPhone } from '../shared/phone';
 import { hourTicks, temperatureAxis } from './chart-axes';
 import { ChartColumns, chartColumns, Column, Gap } from './chart-columns';
@@ -65,7 +65,7 @@ export class TemperatureChart {
     );
   });
 
-  protected readonly summary = computed(() => summary(this.columns()));
+  protected readonly summary = computed(() => summary(this.columns(), this.until()));
 
   protected readonly temperatureTicks = computed(() =>
     this.axis().ticks.map((value) => ({
@@ -138,21 +138,21 @@ export class TemperatureChart {
   }
 }
 
-function summary({ lowest, highest, gaps }: ChartColumns): string | null {
+function summary({ lowest, highest, gaps }: ChartColumns, now: Date): string | null {
   if (!lowest || !highest) {
     return null;
   }
   const sentences = [
-    `Lowest ${temperature(lowest.temperature)} °C at ${time(lowest.measuredAt)}.`,
-    `Highest ${temperature(highest.temperature)} °C at ${time(highest.measuredAt)}.`,
+    `Lowest ${temperature(lowest.temperature)} °C at ${timeOrDay(lowest.measuredAt, now)}.`,
+    `Highest ${temperature(highest.temperature)} °C at ${timeOrDay(highest.measuredAt, now)}.`,
   ];
   if (gaps.length > 3) {
     const longest = gaps.reduce((longer, gap) => (length(gap) > length(longer) ? gap : longer));
     sentences.push(
-      `No readings for 5 minutes or more ${gaps.length} times, the longest ${spoken(longest)}.`,
+      `No readings for 5 minutes or more ${gaps.length} times, the longest ${spoken(longest, now)}.`,
     );
   } else if (gaps.length > 0) {
-    sentences.push(`No readings ${gaps.map(spoken).join(' and ')}.`);
+    sentences.push(`No readings ${gaps.map((gap) => spoken(gap, now)).join(' and ')}.`);
   }
   return sentences.join(' ');
 }
@@ -161,6 +161,6 @@ function length(gap: Gap): number {
   return gap.to.getTime() - gap.from.getTime();
 }
 
-function spoken(gap: Gap): string {
-  return `from ${time(gap.from)} to ${time(gap.to)}`;
+function spoken(gap: Gap, now: Date): string {
+  return `from ${timeOrDay(gap.from, now)} to ${timeOrDay(gap.to, now)}`;
 }

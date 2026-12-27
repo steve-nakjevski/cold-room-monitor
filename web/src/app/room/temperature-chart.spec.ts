@@ -13,6 +13,10 @@ describe('TemperatureChart', () => {
     return { measuredAt: new Date(2026, 11, 27, hour, minute), temperature };
   }
 
+  function yesterday(hour: number, minute: number, temperature: number): Reading {
+    return { measuredAt: new Date(2026, 11, 26, hour, minute), temperature };
+  }
+
   async function draw(readings: Reading[], width = 856): Promise<void> {
     stubWidth(width);
     fixture = TestBed.createComponent(TemperatureChart);
@@ -86,6 +90,33 @@ describe('TemperatureChart', () => {
 
     expect(chart.querySelector('p')?.textContent.trim()).toBe(
       'Lowest 0.5 °C at 03:14. Highest 6.8 °C at 14:32. No readings from 03:18 to 14:28.',
+    );
+  });
+
+  it('gives the day of a reading and of a gap from yesterday', async () => {
+    await draw([
+      yesterday(22, 10, 0.5),
+      yesterday(22, 14, 6.8),
+      reading(3, 0, 1.2),
+      reading(3, 4, 1.4),
+    ]);
+
+    expect(chart.querySelector('p')?.textContent.trim()).toBe(
+      'Lowest 0.5 °C at 26 Dec 22:10. Highest 6.8 °C at 26 Dec 22:14. No readings from 26 Dec 22:14 to 03:00.',
+    );
+  });
+
+  it('gives the day of the longest gap when it was yesterday', async () => {
+    await draw([
+      yesterday(16, 0, 1),
+      yesterday(20, 0, 1),
+      yesterday(21, 0, 1),
+      yesterday(22, 0, 1),
+      yesterday(23, 0, 1),
+    ]);
+
+    expect(chart.querySelector('p')?.textContent).toContain(
+      'the longest from 26 Dec 16:00 to 26 Dec 20:00.',
     );
   });
 
