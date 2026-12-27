@@ -32,6 +32,9 @@ public sealed class TestSite(DatabaseFixture databases, BrokerFixture broker) : 
 
     public TestPublisher Publisher { get; } = new(broker);
 
+    /// <summary>Lets a test put its own part into the server before it starts.</summary>
+    public Action<IServiceCollection> ReplaceServices { get; set; } = _ => { };
+
     public WebApplicationFactory<Program> StartServer(
         string environment = "Development", params (string Key, string? Value)[] settings)
     {
@@ -49,7 +52,11 @@ public sealed class TestSite(DatabaseFixture databases, BrokerFixture broker) : 
             }
 
             builder.ConfigureLogging(logging => logging.ClearProviders().AddProvider(Logs));
-            builder.ConfigureTestServices(services => services.AddSingleton<TimeProvider>(Clock));
+            builder.ConfigureTestServices(services =>
+            {
+                services.AddSingleton<TimeProvider>(Clock);
+                ReplaceServices(services);
+            });
         });
         _servers.Add(server);
 

@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using ColdRoom.Api.Live;
 using ColdRoom.Application.Alarms;
 using ColdRoom.Domain;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -25,6 +26,7 @@ public static class AlarmEndpoints
         ConfirmAlarmRequest request,
         ClaimsPrincipal user,
         ConfirmAlarmHandler handler,
+        LiveUpdates live,
         CancellationToken cancellationToken)
     {
         var result = await handler.HandleAsync(id, user.Identity!.Name!, request.Note ?? "", cancellationToken);
@@ -35,6 +37,7 @@ public static class AlarmEndpoints
 
         if (result.Error is not { } error)
         {
+            await live.AlarmChangedAsync(id, cancellationToken);
             return TypedResults.Ok(result.Value);
         }
 

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using ColdRoom.Api.Live;
 using ColdRoom.Application.Readings;
 using ColdRoom.Contracts;
 using Microsoft.Extensions.Options;
@@ -11,11 +12,12 @@ namespace ColdRoom.Api.Receiving;
 /// <summary>
 /// Reads the readings from the broker, one at a time, in the order the broker sends them.
 /// A reading is confirmed to the broker only after it is saved, so the broker sends it again
-/// when the save failed or the server stopped in between.
+/// when the save failed or the server stopped in between. The open pages are told last.
 /// </summary>
 public sealed class ReadingReceiver(
     IServiceScopeFactory scopes,
     IOptions<BrokerOptions> options,
+    LiveUpdates live,
     TimeProvider clock,
     ILogger<ReadingReceiver> logger) : BackgroundService
 {
@@ -64,9 +66,13 @@ public sealed class ReadingReceiver(
 
             try
             {
-                await HandleAsync(received.ApplicationMessage, stoppingToken);
+                var stored = await HandleAsync(received.ApplicationMessage, stoppingToken);
                 await received.AcknowledgeAsync(stoppingToken);
                 LogWorking();
+                if (stored is not null)
+                {
+                    await TellAsync(stored, stoppingToken);
+                }
             }
             catch (Exception exception)
             {
@@ -106,19 +112,20 @@ public sealed class ReadingReceiver(
         }
     }
 
-    private async Task HandleAsync(MqttApplicationMessage message, CancellationToken cancellationToken)
+    /// <summary>Returns what the reading changed, or nothing when it was not stored.</summary>
+    private async Task<Stored?> HandleAsync(MqttApplicationMessage message, CancellationToken cancellationToken)
     {
         var reading = Parse(message);
         if (reading is null)
         {
             LogSkipped(message, "it is not a reading");
-            return;
+            return null;
         }
 
         if (message.Topic != Topics.Readings(reading.RoomId))
         {
             LogSkipped(message, $"it names room {reading.RoomId}, which has another topic");
-            return;
+            return null;
         }
 
         await using var scope = scopes.CreateAsyncScope();
@@ -136,6 +143,17 @@ public sealed class ReadingReceiver(
             case RecordReadingOutcome.FromTheFuture:
                 LogSkipped(message, "it was measured in the future");
                 break;
+        }
+
+        return result.Outcome == RecordReadingOutcome.Stored ? new Stored(reading.RoomId, result.ChangedAlarmIds) : null;
+    }
+
+    private async Task TellAsync(Stored stored, CancellationToken cancellationToken)
+    {
+        await live.RoomChangedAsync(stored.RoomId, cancellationToken);
+        foreach (var alarmId in stored.ChangedAlarmIds)
+        {
+            await live.AlarmChangedAsync(alarmId, cancellationToken);
         }
     }
 
@@ -212,4 +230,6 @@ public sealed class ReadingReceiver(
             logger.LogInformation("Receiving readings works again.");
         }
     }
+
+    private sealed record Stored(int RoomId, IReadOnlyList<int> ChangedAlarmIds);
 }

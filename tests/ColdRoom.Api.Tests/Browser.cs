@@ -2,8 +2,10 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using ColdRoom.Infrastructure.Seeding;
+using Microsoft.AspNetCore.Http.Connections;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.Mvc.Testing.Handlers;
+using Microsoft.AspNetCore.SignalR.Client;
 
 namespace ColdRoom.Api.Tests;
 
@@ -18,11 +20,13 @@ public sealed class Browser : IDisposable
     public const string LoginCookie = ".AspNetCore.Identity.Application";
 
     private readonly CookieContainer _cookies = new();
+    private readonly WebApplicationFactory<Program> _server;
     private readonly Uri _origin;
     private readonly HttpClient _http;
 
     public Browser(WebApplicationFactory<Program> server, string origin = "http://localhost")
     {
+        _server = server;
         _origin = new Uri(origin);
         _http = server.CreateDefaultClient(_origin, new CookieContainerHandler(_cookies));
     }
@@ -67,6 +71,36 @@ public sealed class Browser : IDisposable
     {
         using var response = await TryLogInAsync(Maria, SeedData.DemoPassword, cancellationToken);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    /// <summary>Opens the live connection with the cookies this browser has now.</summary>
+    public async Task<LivePage> OpenLiveAsync(CancellationToken cancellationToken)
+    {
+        var connection = new HubConnectionBuilder()
+            .WithUrl(
+                new Uri(_origin, "/hubs/live"),
+                options =>
+                {
+                    options.HttpMessageHandlerFactory = _ => _server.Server.CreateHandler();
+                    options.Transports = HttpTransportType.LongPolling;
+                    if (_cookies.GetCookieHeader(_origin) is { Length: > 0 } cookies)
+                    {
+                        options.Headers["Cookie"] = cookies;
+                    }
+                })
+            .Build();
+        var page = new LivePage(connection);
+        try
+        {
+            await connection.StartAsync(cancellationToken);
+        }
+        catch
+        {
+            await page.DisposeAsync();
+            throw;
+        }
+
+        return page;
     }
 
     public void Dispose() => _http.Dispose();
