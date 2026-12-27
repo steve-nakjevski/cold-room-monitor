@@ -12,10 +12,14 @@
     <ProjectReference Include="..\..\src\ColdRoom.Contracts\ColdRoom.Contracts.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="..\Shared\**\*.cs" LinkBase="Shared" />
+  </ItemGroup>
+  <ItemGroup>
     <None Include="..\..\broker\**" Link="broker\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\compose.yaml" Link="compose.yaml" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
+    <Using Include="ColdRoom.TestSupport" />
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>

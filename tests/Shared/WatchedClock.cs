@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Time.Testing;
 
-namespace ColdRoom.Collector.Tests;
+namespace ColdRoom.TestSupport;
 
 /// <summary>
 /// A clock the test moves by hand. A loop starts on its own thread, so the test

@@ -13,5 +13,19 @@ services:
       - broker-data:/mosquitto/data
     restart: unless-stopped
 
+  database:
+    image: postgres:18.7-alpine
+    environment:
+      # Local password. It only opens a database that listens on this machine.
+      POSTGRES_USER: coldroom
+      POSTGRES_PASSWORD: coldroom-local
+      POSTGRES_DB: coldroom
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - database-data:/var/lib/postgresql
+    restart: unless-stopped
+
 volumes:
   broker-data:
+  database-data:

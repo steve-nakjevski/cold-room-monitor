@@ -1,10 +1,14 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/ColdRoom.Api/ColdRoom.Api.csproj" />
+    <Project Path="src/ColdRoom.Application/ColdRoom.Application.csproj" />
     <Project Path="src/ColdRoom.Collector/ColdRoom.Collector.csproj" />
     <Project Path="src/ColdRoom.Contracts/ColdRoom.Contracts.csproj" />
     <Project Path="src/ColdRoom.Domain/ColdRoom.Domain.csproj" />
+    <Project Path="src/ColdRoom.Infrastructure/ColdRoom.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/ColdRoom.Api.Tests/ColdRoom.Api.Tests.csproj" />
     <Project Path="tests/ColdRoom.Collector.Tests/ColdRoom.Collector.Tests.csproj" />
     <Project Path="tests/ColdRoom.Domain.Tests/ColdRoom.Domain.Tests.csproj" />
   </Folder>

@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ColdRoom.Contracts\ColdRoom.Contracts.csproj" />
+    <ProjectReference Include="..\ColdRoom.Domain\ColdRoom.Domain.csproj" />
+  </ItemGroup>
+</Project>

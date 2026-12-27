@@ -1,4 +1,4 @@
-namespace ColdRoom.Collector.Tests;
+namespace ColdRoom.TestSupport;
 
 public static class Poll
 {
