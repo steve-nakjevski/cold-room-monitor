@@ -23,18 +23,6 @@
 
   --hover: light-dark(oklch(0.25 0.045 208 / 0.06), oklch(0.97 0.012 200 / 0.07));
 
-  // The names from before, until every screen uses the new ones.
-  --board: var(--ground);
-  --label: var(--raised);
-  --rule: var(--line);
-  --print: var(--accent);
-  --on-print: var(--on-accent);
-  --shell: var(--ground);
-  --on-shell: var(--ink);
-  --kraft: var(--line);
-  --alarm-bg: var(--alarm-tint);
-  --warn-bg: var(--warn-tint);
-
   // The space at the left and the right of every screen.
   --side: 32px;
 
@@ -195,11 +183,6 @@ a {
   font-weight: 600;
   text-decoration-thickness: 1.5px;
   text-underline-offset: 3px;
-}
-
-.card {
-  background: var(--raised);
-  border-radius: 14px;
 }
 
 // Every screen behind the login lays out the same way.
