@@ -27,7 +27,7 @@ import { temperature } from './format';
     small {
       display: var(--unit, inline);
       margin-left: 0.2em;
-      font-size: 0.45em;
+      font-size: 0.3em;
       font-weight: 600;
       font-stretch: 90%;
     }
