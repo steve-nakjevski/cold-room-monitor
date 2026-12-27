@@ -42,8 +42,13 @@ answer looks the same as for an accepted reading, and the collector would delete
 nobody got. `ReadingSenderTests` has a test for this, and it fails when I change the protocol
 to 3.1.1.
 
-One success code needs a remark. When nobody is subscribed, Mosquitto answers "no matching
-subscribers". That is a success code, and I treat it as accepted. See "What phase 3 must do".
+One success code is not enough. When nobody is subscribed, Mosquitto answers "no matching
+subscribers". MQTT counts that as success, but the broker has thrown the reading away. So the
+sender removes a reading only on the plain "success" code. On "no matching subscribers" it
+keeps the reading, stops, and tries again 5 seconds later, like with any other refusal.
+
+I changed this in phase 3. Before that, readings sent before the server had ever subscribed
+were lost.
 
 ## 4. A reading can arrive twice, never out of order
 
@@ -115,12 +120,14 @@ measured order. The test fails without the first setting, and without the second
 
 ## What phase 3 must do
 
+Phase 3 is done. [0003](0003-server.md) says how the server does each of these.
+
 - **The server uses a fixed client id and a session that does not expire.** The broker keeps
   readings only for a session it knows. With a new client id, or a clean start, the server gets
   nothing that was sent while it was away.
-- **Readings sent before the server has ever subscribed are lost.** The broker has no session
-  to keep them for, answers "no matching subscribers", and the collector removes them.
-  Phase 3 has to close this. One way: the collector keeps a reading when it gets this answer.
+- **Readings sent before the server has ever subscribed were lost.** The broker has no session
+  to keep them for and answers "no matching subscribers". Phase 3 closed this: the collector
+  keeps a reading when it gets this answer. See decision 3.
 - **The server subscribes with quality of service 1** and stores a reading once, because of
   decision 4.
 - **Order from the broker to the server** is the server's job. The broker delivers in order.

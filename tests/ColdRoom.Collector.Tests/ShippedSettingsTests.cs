@@ -22,6 +22,16 @@ public sealed class ShippedSettingsTests
     }
 
     [Fact]
+    public void No_room_is_warm_in_the_settings_that_ship()
+    {
+        var settings = Settings("appsettings.json");
+
+        Assert.Contains(settings.GetSection("Collector").GetChildren(), setting => setting.Key == "WarmRoomId");
+        Assert.Null(Shipped().WarmRoomId);
+        Assert.Equal(8.0m, Shipped().WarmBy);
+    }
+
+    [Fact]
     public void The_settings_that_ship_name_the_broker_login_without_its_password()
     {
         var settings = Settings("appsettings.json");

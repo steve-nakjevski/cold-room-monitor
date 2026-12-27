@@ -1,6 +1,7 @@
+using ColdRoom.Collector;
 using ColdRoom.Collector.Sending;
 
-namespace ColdRoom.Collector.Tests;
+namespace ColdRoom.TestSupport;
 
 public static class TestSending
 {

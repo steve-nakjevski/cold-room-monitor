@@ -1,8 +1,9 @@
+using ColdRoom.Collector;
 using ColdRoom.Collector.Storage;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Options;
 
-namespace ColdRoom.Collector.Tests;
+namespace ColdRoom.TestSupport;
 
 /// <summary>A database file for one test. The file is deleted when the test ends.</summary>
 public sealed class TempDatabase : IDisposable

@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using Microsoft.Extensions.Logging;
 
-namespace ColdRoom.Collector.Tests;
+namespace ColdRoom.TestSupport;
 
 public sealed class RecordingLogger<T> : ILogger<T>
 {

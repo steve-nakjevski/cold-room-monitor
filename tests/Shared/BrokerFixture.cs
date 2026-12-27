@@ -5,7 +5,7 @@ using DotNet.Testcontainers.Containers;
 using MQTTnet;
 using MQTTnet.Formatter;
 
-namespace ColdRoom.Collector.Tests;
+namespace ColdRoom.TestSupport;
 
 /// <summary>
 /// Mosquitto in Docker, started with the files from the broker folder, the same ones compose.yaml uses.
@@ -60,10 +60,4 @@ public sealed class BrokerFixture : IAsyncLifetime
         listener.Start();
         return ((IPEndPoint)listener.LocalEndpoint).Port;
     }
-}
-
-[CollectionDefinition(Name)]
-public sealed class BrokerCollection : ICollectionFixture<BrokerFixture>
-{
-    public const string Name = "Broker";
 }

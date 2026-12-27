@@ -9,13 +9,16 @@ public sealed class SimulatedSensorReader : ISensorReader
     private const decimal Kept = 0.9m;
     private const decimal LargestStep = 0.1m;
 
+    private readonly IOptionsMonitor<CollectorOptions> _options;
     private readonly Dictionary<int, Sensor> _sensors;
 
-    public SimulatedSensorReader(IOptions<CollectorOptions> options)
+    public SimulatedSensorReader(IOptionsMonitor<CollectorOptions> options)
     {
-        _sensors = options.Value.Sensors.ToDictionary(
+        _options = options;
+        var settings = options.CurrentValue;
+        _sensors = settings.Sensors.ToDictionary(
             sensor => sensor.RoomId,
-            sensor => new Sensor(sensor.Around, new Random(options.Value.Seed + sensor.RoomId)));
+            sensor => new Sensor(sensor.Around, new Random(settings.Seed + sensor.RoomId)));
     }
 
     public Task<decimal> ReadAsync(int roomId, CancellationToken cancellationToken)
@@ -28,7 +31,11 @@ public sealed class SimulatedSensorReader : ISensorReader
         var step = ((decimal)sensor.Random.NextDouble() * 2 - 1) * LargestStep;
         sensor.Drift = sensor.Drift * Kept + step;
 
-        return Task.FromResult(Math.Round(sensor.Around + sensor.Drift, 1, MidpointRounding.AwayFromZero));
+        // The warm room is read from the settings each time, so it can be changed while the collector runs.
+        var settings = _options.CurrentValue;
+        var extra = settings.WarmRoomId == roomId ? settings.WarmBy : 0;
+
+        return Task.FromResult(Math.Round(sensor.Around + sensor.Drift + extra, 1, MidpointRounding.AwayFromZero));
     }
 
     private sealed class Sensor(decimal around, Random random)

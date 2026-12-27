@@ -1,8 +1,10 @@
 using System.Globalization;
+using ColdRoom.Collector.Sensors;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
 namespace ColdRoom.Collector.Tests;
 
@@ -43,6 +45,24 @@ public sealed class CollectorHostTests(BrokerFixture broker) : IDisposable
         Assert.All(first, reading => Assert.Equal(Start.AddSeconds(10), reading.MeasuredAt));
         Assert.InRange(first[11].Temperature, -25.0m, -23.0m);
         await host.StopAsync(Ct);
+    }
+
+    [Fact]
+    public async Task A_room_set_as_warm_in_the_settings_reads_warm_without_a_restart()
+    {
+        using var host = Host();
+        using var normal = Host();
+        var sensors = host.Services.GetRequiredService<ISensorReader>();
+        var settings = (IConfigurationRoot)host.Services.GetRequiredService<IConfiguration>();
+
+        settings["Collector:WarmRoomId"] = "4";
+        settings.Reload();
+
+        var expected = await normal.Services.GetRequiredService<ISensorReader>().ReadAsync(4, Ct);
+        await Poll.UntilAsync(
+            () => Task.FromResult(host.Services.GetRequiredService<IOptionsMonitor<CollectorOptions>>().CurrentValue.WarmRoomId == 4),
+            Ct);
+        Assert.Equal(expected + 8.0m, await sensors.ReadAsync(4, Ct));
     }
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;

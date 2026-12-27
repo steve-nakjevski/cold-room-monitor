@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <PackageReference Include="MQTTnet" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ColdRoom.Application\ColdRoom.Application.csproj" />
+    <ProjectReference Include="..\ColdRoom.Infrastructure\ColdRoom.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>
