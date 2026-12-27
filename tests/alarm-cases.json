@@ -320,5 +320,119 @@
         { "type": "noData", "startedAt": "15:00", "endedAt": null }
       ]
     }
+  },
+  {
+    "name": "Readings held back by an outage record an alarm that already ended",
+    "room": { "lowest": 2.0, "highest": 8.0 },
+    "steps": [
+      { "at": "00:00", "reading": 5.0 },
+      { "at": "05:00", "check": true },
+      { "at": "30:00", "measured": "02:00", "reading": 9.0 },
+      { "at": "30:00", "measured": "06:00", "reading": 9.0 },
+      { "at": "30:00", "measured": "10:00", "reading": 9.0 },
+      { "at": "30:00", "measured": "12:00", "reading": 9.0 },
+      { "at": "30:00", "measured": "16:00", "reading": 5.0 },
+      { "at": "30:00", "measured": "20:00", "reading": 5.0 },
+      { "at": "30:00", "measured": "24:00", "reading": 5.0 },
+      { "at": "30:00", "measured": "25:00", "reading": 5.2 }
+    ],
+    "expect": {
+      "currentTemperature": 5.2,
+      "alarms": [
+        { "type": "noData", "startedAt": "05:00", "endedAt": null },
+        { "type": "temperature", "startedAt": "12:00", "endedAt": "16:00" }
+      ]
+    }
+  },
+  {
+    "name": "After an outage the no data alarm ends with the first reading less than 5 minutes old",
+    "room": { "lowest": 2.0, "highest": 8.0 },
+    "steps": [
+      { "at": "00:00", "reading": 5.0 },
+      { "at": "05:00", "check": true },
+      { "at": "30:00", "measured": "02:00", "reading": 9.0 },
+      { "at": "30:00", "measured": "06:00", "reading": 9.0 },
+      { "at": "30:00", "measured": "10:00", "reading": 9.0 },
+      { "at": "30:00", "measured": "12:00", "reading": 9.0 },
+      { "at": "30:00", "measured": "16:00", "reading": 5.0 },
+      { "at": "30:00", "measured": "20:00", "reading": 5.0 },
+      { "at": "30:00", "measured": "24:00", "reading": 5.0 },
+      { "at": "30:00", "measured": "25:00", "reading": 5.2 },
+      { "at": "30:00", "measured": "29:50", "reading": 5.3 }
+    ],
+    "expect": {
+      "currentTemperature": 5.3,
+      "alarms": [
+        { "type": "noData", "startedAt": "05:00", "endedAt": "30:00" },
+        { "type": "temperature", "startedAt": "12:00", "endedAt": "16:00" }
+      ]
+    }
+  },
+  {
+    "name": "A reading older than the newest one does not move the current temperature back",
+    "room": { "lowest": 2.0, "highest": 8.0 },
+    "steps": [
+      { "at": "10:00", "reading": 5.0 },
+      { "at": "10:05", "measured": "09:00", "reading": 6.0 }
+    ],
+    "expect": { "currentTemperature": 5.0, "alarms": [] }
+  },
+  {
+    "name": "A normal reading that arrives out of order does not end an alarm",
+    "room": { "lowest": 2.0, "highest": 8.0 },
+    "steps": [
+      { "at": "00:00", "reading": 9.0 },
+      { "at": "04:00", "reading": 9.0 },
+      { "at": "08:00", "reading": 9.0 },
+      { "at": "10:00", "reading": 9.0 },
+      { "at": "10:05", "measured": "05:00", "reading": 5.0 }
+    ],
+    "expect": {
+      "currentTemperature": 9.0,
+      "alarms": [{ "type": "temperature", "startedAt": "10:00", "endedAt": null }]
+    }
+  },
+  {
+    "name": "Warm readings that arrive out of order raise no alarm",
+    "room": { "lowest": 2.0, "highest": 8.0 },
+    "steps": [
+      { "at": "00:00", "reading": 5.0 },
+      { "at": "04:00", "reading": 5.0 },
+      { "at": "08:00", "reading": 5.0 },
+      { "at": "12:00", "reading": 5.0 },
+      { "at": "12:05", "measured": "01:00", "reading": 9.0 },
+      { "at": "12:05", "measured": "05:00", "reading": 9.0 },
+      { "at": "12:05", "measured": "09:00", "reading": 9.0 },
+      { "at": "12:05", "measured": "11:30", "reading": 9.0 }
+    ],
+    "expect": { "currentTemperature": 5.0, "alarms": [] }
+  },
+  {
+    "name": "A reading that arrives twice changes nothing the second time",
+    "room": { "lowest": 2.0, "highest": 8.0 },
+    "steps": [
+      { "at": "00:00", "reading": 9.0 },
+      { "at": "04:00", "reading": 9.0 },
+      { "at": "08:00", "reading": 9.0 },
+      { "at": "10:00", "reading": 9.0 },
+      { "at": "10:01", "measured": "10:00", "reading": 9.0 },
+      { "at": "11:00", "reading": 5.0 },
+      { "at": "11:01", "measured": "11:00", "reading": 5.0 },
+      { "at": "11:02", "measured": "10:00", "reading": 9.0 },
+      { "at": "11:03", "measured": "00:00", "reading": 9.0 }
+    ],
+    "expect": {
+      "currentTemperature": 5.0,
+      "alarms": [{ "type": "temperature", "startedAt": "10:00", "endedAt": "11:00" }]
+    }
+  },
+  {
+    "name": "Of two readings with the same measured time the first one counts",
+    "room": { "lowest": 2.0, "highest": 8.0 },
+    "steps": [
+      { "at": "00:00", "reading": 5.0 },
+      { "at": "00:01", "measured": "00:00", "reading": 6.0 }
+    ],
+    "expect": { "currentTemperature": 5.0, "alarms": [] }
   }
 ]

@@ -56,7 +56,14 @@ public sealed class Room
             throw new ArgumentException($"The reading belongs to room {reading.RoomId}, not room {Id}.", nameof(reading));
         }
 
-        var afterGap = LatestReadingAt is { } latest && reading.MeasuredAt - latest >= AlarmRules.Silence;
+        // Older than the newest reading, or the same one again. The caller stores it,
+        // the room does not change. See docs/decisions/0001-alarm-rules.md.
+        if (reading.MeasuredAt <= LatestReadingAt)
+        {
+            return Result.Success;
+        }
+
+        var afterGap = reading.MeasuredAt - LatestReadingAt >= AlarmRules.Silence;
 
         LatestReadingAt = reading.MeasuredAt;
         CurrentTemperature = reading.Temperature;
