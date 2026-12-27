@@ -5,7 +5,7 @@
     <h1>
       <span class="room-number">{{ room.id }}</span> {{ room.name }}
     </h1>
-    <app-state-badge [state]="room.state" />
+    <app-state-badge [room]="room" />
   </div>
 } @else {
   <h1>Room {{ number }}</h1>

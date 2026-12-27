@@ -1,6 +1,6 @@
 import { Component, computed, input } from '@angular/core';
-import { RoomState } from '../data/room.model';
-import { Icon } from './icon';
+import { Room, RoomState } from '../data/room.model';
+import { Icon, IconName } from './icon';
 
 export const stateWords: Record<RoomState, string> = {
   normal: 'Normal',
@@ -9,11 +9,18 @@ export const stateWords: Record<RoomState, string> = {
   noData: 'No data',
 };
 
+/** The arrow of a room outside its limits points to the side it is on. */
+export function stateIcon(room: Room): IconName {
+  const { state, currentTemperature, lowestAllowed } = room;
+  const tooCold = currentTemperature !== null && currentTemperature < lowestAllowed;
+  return state === 'outsideLimits' && tooCold ? 'belowLimits' : state;
+}
+
 @Component({
   selector: 'app-state-badge',
   imports: [Icon],
-  host: { '[attr.data-state]': 'state()' },
-  template: `<app-icon [name]="state()" />{{ word() }}`,
+  host: { '[attr.data-state]': 'room().state' },
+  template: `<app-icon [name]="icon()" />{{ word() }}`,
   styles: `
     :host {
       display: inline-flex;
@@ -35,7 +42,8 @@ export const stateWords: Record<RoomState, string> = {
   `,
 })
 export class StateBadge {
-  readonly state = input.required<RoomState>();
+  readonly room = input.required<Room>();
 
-  protected readonly word = computed(() => stateWords[this.state()]);
+  protected readonly icon = computed(() => stateIcon(this.room()));
+  protected readonly word = computed(() => stateWords[this.room().state]);
 }
