@@ -144,6 +144,28 @@ a {
   border-radius: 12px;
 }
 
+// Every screen behind the login lays out the same way.
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 1320px;
+  margin-inline: auto;
+  padding: 20px 24px;
+
+  .title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 16px;
+  }
+
+  @media (max-width: 700px) {
+    gap: 10px;
+    padding: 14px 16px;
+  }
+}
+
 // Room numbers and temperatures use the heavy, narrow cut of the font.
 .room-number {
   margin-right: 0.4em;
