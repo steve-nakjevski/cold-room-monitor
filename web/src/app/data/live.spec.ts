@@ -2,15 +2,18 @@ import {
   Component,
   createEnvironmentInjector,
   EnvironmentInjector,
+  resource,
   runInInjectionContext,
   signal,
 } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { FakeBackend } from '../testing/fake-backend';
+import { aRoom } from '../testing/samples';
 import { Auth } from './auth';
 import { Backend, NoAnswerError } from './backend';
-import { Live, Watch } from './live';
+import { Live, reloading, Watch } from './live';
+import { Room } from './room.model';
 
 @Component({ template: '' })
 class Blank {}
@@ -309,6 +312,61 @@ describe('Live', () => {
       backend.emitRoomChanged(4);
 
       expect(live.lastUpdate()).toEqual(backend.clock);
+    });
+  });
+
+  describe('reloading', () => {
+    const cold = aRoom({ currentTemperature: 2.9 });
+    const warm = aRoom({ currentTemperature: 6.8 });
+
+    async function opened() {
+      backend.roomList = [cold];
+      const screen = runInInjectionContext(TestBed.inject(EnvironmentInjector), () => {
+        const loaded = resource({ loader: () => backend.rooms() });
+        const watch = reloading(loaded);
+        live.watchRooms(watch);
+        return { loaded, watch };
+      });
+      TestBed.tick();
+      await pass(0);
+      return screen;
+    }
+
+    it('loads once more when a change comes while a load is on its way', async () => {
+      const { loaded, watch } = await opened();
+      const slowAnswer = new Promise<Room[]>((resolve) => setTimeout(() => resolve([cold]), 3000));
+      vi.spyOn(backend, 'rooms').mockReturnValueOnce(slowAnswer);
+
+      watch.changed();
+      TestBed.tick();
+      backend.roomList = [warm];
+      watch.changed();
+      await pass(3000);
+      expect(watch.loading()).toBe(true);
+      await pass(0);
+
+      expect(loaded.value()).toEqual([warm]);
+      expect(watch.loading()).toBe(false);
+    });
+
+    it('stays lost until the load after the reconnect is over', async () => {
+      const { loaded, watch } = await opened();
+      const slowAnswer = new Promise<Room[]>((resolve) => setTimeout(() => resolve([cold]), 3000));
+      vi.spyOn(backend, 'rooms').mockReturnValueOnce(slowAnswer);
+
+      watch.changed();
+      TestBed.tick();
+      drop();
+      backend.roomList = [warm];
+      await pass(1000);
+      expect(backend.connection()).toBe('connected');
+      expect(live.lost()).toBe(true);
+      await pass(2000);
+      await pass(0);
+      await pass(0);
+
+      expect(loaded.value()).toEqual([warm]);
+      expect(live.lost()).toBe(false);
     });
   });
 });

@@ -11,14 +11,26 @@ export interface Watch {
   loading(): boolean;
 }
 
-/** A watch for screens that load everything again in both cases. */
-export function reloading(...resources: { reload(): unknown; isLoading(): boolean }[]): Watch {
-  const reload = (): void => resources.forEach((resource) => resource.reload());
-  return {
-    changed: reload,
-    reconnected: reload,
-    loading: () => resources.some((resource) => resource.isLoading()),
+/**
+ * A watch for screens that load everything again in both cases. Call it where `inject` works.
+ * A resource ignores a reload while it is loading, and that load may have missed the change,
+ * so such a reload is made up for when the load is over.
+ */
+export function reloading(...resources: { reload(): boolean; isLoading(): boolean }[]): Watch {
+  const owed = signal(false);
+  const busy = (): boolean => resources.some((resource) => resource.isLoading());
+  const reload = (): void => {
+    const started = resources.map((resource) => resource.reload());
+    owed.set(started.includes(false));
   };
+
+  effect(() => {
+    if (owed() && !busy()) {
+      untracked(reload);
+    }
+  });
+
+  return { changed: reload, reconnected: reload, loading: () => owed() || busy() };
 }
 
 const waitsBetweenTries = [1000, 2000, 5000, 10_000];
