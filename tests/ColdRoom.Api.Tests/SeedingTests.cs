@@ -7,12 +7,12 @@ using Microsoft.Extensions.DependencyInjection;
 namespace ColdRoom.Api.Tests;
 
 [Collection(ServerCollection.Name)]
-public sealed class SeedingTests(DatabaseFixture databases)
+public sealed class SeedingTests(DatabaseFixture databases, BrokerFixture broker)
 {
     [Fact]
     public async Task A_development_server_creates_the_tables_and_the_12_rooms()
     {
-        await using var site = new TestSite(databases);
+        await using var site = new TestSite(databases, broker);
 
         site.StartServer();
 
@@ -28,7 +28,7 @@ public sealed class SeedingTests(DatabaseFixture databases)
     [Fact]
     public async Task A_development_server_creates_the_demo_users_with_the_demo_password()
     {
-        await using var site = new TestSite(databases);
+        await using var site = new TestSite(databases, broker);
 
         var server = site.StartServer();
 
@@ -54,7 +54,7 @@ public sealed class SeedingTests(DatabaseFixture databases)
     [Fact]
     public async Task A_restart_keeps_the_rooms_and_users_as_they_are()
     {
-        await using var site = new TestSite(databases);
+        await using var site = new TestSite(databases, broker);
         await site.StartServer().DisposeAsync();
         string[] hashes;
         await using (var database = site.Database())
@@ -77,7 +77,7 @@ public sealed class SeedingTests(DatabaseFixture databases)
     [InlineData("Staging")]
     public async Task The_server_refuses_to_start_when_seeding_is_on_outside_Development_and_Demo(string environment)
     {
-        await using var site = new TestSite(databases);
+        await using var site = new TestSite(databases, broker);
 
         var refused = Assert.ThrowsAny<Exception>(() => site.StartServer(environment, (DatabaseSetup.SeedSetting, "true")));
 
@@ -89,7 +89,7 @@ public sealed class SeedingTests(DatabaseFixture databases)
     [Fact]
     public async Task The_Demo_environment_seeds_when_the_setting_is_on()
     {
-        await using var site = new TestSite(databases);
+        await using var site = new TestSite(databases, broker);
 
         site.StartServer("Demo", (DatabaseSetup.SeedSetting, "true"));
 
@@ -103,7 +103,7 @@ public sealed class SeedingTests(DatabaseFixture databases)
     [InlineData("Demo")]
     public async Task Without_the_setting_the_tables_are_created_and_nothing_is_seeded(string environment)
     {
-        await using var site = new TestSite(databases);
+        await using var site = new TestSite(databases, broker);
 
         site.StartServer(environment);
 

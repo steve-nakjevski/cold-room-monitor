@@ -25,6 +25,16 @@ public sealed class ReadingMessageTests
         Assert.Equal(message, JsonSerializer.Deserialize<ReadingMessage>(json, MessageJson.Options));
     }
 
+    [Theory]
+    [InlineData("""{"measuredAt":"2026-01-01T00:00:10+00:00","temperature":5.4}""")]
+    [InlineData("""{"roomId":4,"temperature":5.4}""")]
+    [InlineData("""{"roomId":4,"measuredAt":"2026-01-01T00:00:10+00:00"}""")]
+    [InlineData("{}")]
+    public void A_message_with_a_missing_field_is_refused(string json)
+    {
+        Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<ReadingMessage>(json, MessageJson.Options));
+    }
+
     [Fact]
     public void Each_room_sends_to_its_own_topic()
     {
