@@ -19,6 +19,11 @@ public sealed class CollectorOptions
     public int Seed { get; set; } = 1;
 
     public List<SensorOptions> Sensors { get; set; } = [];
+
+    /// <summary>The room whose sensor reads too warm, for the demo. Empty means no room.</summary>
+    public int? WarmRoomId { get; set; }
+
+    public decimal WarmBy { get; set; } = 8.0m;
 }
 
 public sealed class BrokerOptions
