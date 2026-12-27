@@ -56,6 +56,11 @@ public sealed class Room
             throw new ArgumentException($"The reading belongs to room {reading.RoomId}, not room {Id}.", nameof(reading));
         }
 
+        if (reading.MeasuredAt - now > AlarmRules.AllowedAhead)
+        {
+            return Errors.ReadingFromTheFuture;
+        }
+
         // Older than the newest reading, or the same one again. The caller stores it,
         // the room does not change. See docs/decisions/0001-alarm-rules.md.
         if (reading.MeasuredAt <= LatestReadingAt)
