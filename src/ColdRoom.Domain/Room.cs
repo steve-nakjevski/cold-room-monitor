@@ -62,6 +62,7 @@ public sealed class Room
         if (IsAllowed(reading.Temperature))
         {
             OutsideSince = null;
+            OpenAlarm(AlarmType.Temperature)?.End(reading.MeasuredAt);
         }
         else
         {
@@ -78,9 +79,12 @@ public sealed class Room
     private bool IsAllowed(decimal temperature) =>
         temperature >= LowestAllowed && temperature <= HighestAllowed;
 
+    private Alarm? OpenAlarm(AlarmType type) =>
+        _alarms.FirstOrDefault(alarm => alarm.Type == type && alarm.IsOpen);
+
     private void Start(AlarmType type, DateTimeOffset at)
     {
-        if (!_alarms.Any(alarm => alarm.Type == type && alarm.IsOpen))
+        if (OpenAlarm(type) is null)
         {
             _alarms.Add(new Alarm(Id, type, at));
         }

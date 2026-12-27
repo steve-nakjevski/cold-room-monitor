@@ -20,4 +20,6 @@ public sealed class Alarm
     public DateTimeOffset? EndedAt { get; private set; }
 
     public bool IsOpen => EndedAt is null;
+
+    internal void End(DateTimeOffset at) => EndedAt = at;
 }
