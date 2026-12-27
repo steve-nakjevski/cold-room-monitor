@@ -99,6 +99,11 @@ nav app-icon {
   }
 }
 
+// Nothing on a page may lie above the bar with the two lists.
+main {
+  isolation: isolate;
+}
+
 // On a phone the two lists move to a bar at the thumb.
 @media (max-width: 700px) {
   nav {

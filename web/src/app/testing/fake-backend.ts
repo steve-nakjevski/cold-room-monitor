@@ -99,8 +99,7 @@ export class FakeBackend extends Backend {
 
   confirmAlarm(id: number, note: string): Promise<ConfirmResult> {
     return this.answer(`confirm ${id}`, (): ConfirmResult => {
-      const index = this.openAlarms.findIndex((alarm) => alarm.id === id);
-      const alarm = this.openAlarms[index];
+      const alarm = [...this.openAlarms, ...this.pastAlarms].find((each) => each.id === id);
       if (!alarm) {
         return { ok: false, reason: 'notFound' };
       }
@@ -120,9 +119,19 @@ export class FakeBackend extends Backend {
         confirmedBy: this.currentSession?.email ?? null,
         note: note.trim(),
       };
-      this.openAlarms[index] = confirmed;
+      this.replaceOpenAlarm(confirmed);
       return { ok: true, alarm: confirmed };
     });
+  }
+
+  /** Puts the new version where the server would list it: ended and confirmed means past. */
+  replaceOpenAlarm(alarm: Alarm): void {
+    if (alarm.endedAt && alarm.confirmedAt) {
+      this.openAlarms = this.openAlarms.filter((open) => open.id !== alarm.id);
+      this.pastAlarms = [alarm, ...this.pastAlarms];
+    } else {
+      this.openAlarms = this.openAlarms.map((open) => (open.id === alarm.id ? alarm : open));
+    }
   }
 
   connect(): Promise<void> {

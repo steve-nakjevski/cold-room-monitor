@@ -1,0 +1,78 @@
+<!-- The roles repeat what the elements mean, because the card layout takes that meaning away. -->
+<table class="card" role="table" [attr.aria-label]="label()">
+  <thead role="rowgroup">
+    <tr role="row">
+      <th scope="col" role="columnheader">Room</th>
+      <th scope="col" role="columnheader">Type</th>
+      <th scope="col" role="columnheader">Started</th>
+      <th scope="col" role="columnheader">Ended</th>
+      <th scope="col" role="columnheader">Confirmed</th>
+      <th scope="col" role="columnheader">Note</th>
+    </tr>
+  </thead>
+  @for (row of rows(); track row.alarm.id) {
+    <tbody role="rowgroup" [class.form-open]="row.formOpen">
+      <tr role="row">
+        <td class="room" role="cell">
+          <a [routerLink]="['/rooms', row.alarm.roomId]"
+            ><span class="room-number">{{ row.alarm.roomId }}</span
+            >{{ row.alarm.roomName }}</a
+          >
+        </td>
+        <td class="type" role="cell">
+          <app-icon [name]="row.alarm.type" [size]="18" />{{ row.type }}
+        </td>
+        <td role="cell">
+          <span class="name" aria-hidden="true">From</span>
+          <span class="value">{{ row.started }}</span>
+        </td>
+        <td role="cell">
+          <span class="name" aria-hidden="true">To</span>
+          <span class="value" [class.ongoing]="!row.ended">{{
+            row.ended ?? 'Still going on'
+          }}</span>
+        </td>
+        <td role="cell">
+          <span class="name" aria-hidden="true">Confirmed</span>
+          @if (row.confirmed; as at) {
+            <span class="value"
+              >{{ row.alarm.confirmedBy }}, <span class="when">{{ at }}</span></span
+            >
+          } @else {
+            <span class="value waiting">Not yet</span>
+          }
+        </td>
+        <td class="note" role="cell">
+          @if (row.alarm.note; as note) {
+            <span class="name" aria-hidden="true">Note</span>
+            <span class="value">{{ note }}</span>
+          } @else if (!row.confirmed && !row.formOpen) {
+            <button
+              matButton="outlined"
+              type="button"
+              [id]="'confirm-' + row.alarm.id"
+              [attr.aria-label]="
+                'Confirm the alarm in room ' + row.alarm.roomId + ' ' + row.alarm.roomName
+              "
+              (click)="started.emit(row.alarm)"
+            >
+              Confirm
+            </button>
+          }
+        </td>
+      </tr>
+      @if (row.formOpen) {
+        <tr role="row">
+          <td class="form" colspan="6" role="cell">
+            <app-confirm-form
+              [alarm]="row.alarm"
+              (confirmed)="confirmed.emit($event)"
+              (outdated)="outdated.emit()"
+              (closed)="closed.emit(row.alarm)"
+            />
+          </td>
+        </tr>
+      }
+    </tbody>
+  }
+</table>

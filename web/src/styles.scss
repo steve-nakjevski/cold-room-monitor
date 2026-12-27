@@ -79,6 +79,13 @@ html {
   scrollbar-color: var(--rule) var(--board);
 }
 
+// Keeps a focused control clear of the bar at the bottom of a phone.
+@media (max-width: 700px) {
+  html {
+    scroll-padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+}
+
 body {
   margin: 0;
   min-height: 100dvh;
@@ -105,8 +112,7 @@ body {
 }
 
 // The message under a field starts where the label above the field starts.
-.mat-mdc-form-field-error-wrapper,
-.mat-mdc-form-field-hint-wrapper {
+.mat-mdc-form-field .mat-mdc-form-field-error-wrapper {
   padding: 0;
 }
 
