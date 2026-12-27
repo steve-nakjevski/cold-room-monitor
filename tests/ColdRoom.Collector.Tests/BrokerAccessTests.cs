@@ -111,7 +111,7 @@ public sealed class BrokerAccessTests(BrokerFixture broker)
     {
         var compose = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "compose.yaml"));
 
-        Assert.Contains("\"127.0.0.1:1883:1883\"", compose);
+        Assert.Contains("\"127.0.0.1:${BROKER_PORT:-1883}:1883\"", compose);
     }
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;

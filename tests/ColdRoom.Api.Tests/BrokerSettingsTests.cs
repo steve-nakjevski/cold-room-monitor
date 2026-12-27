@@ -22,7 +22,7 @@ public sealed class BrokerSettingsTests
         var broker = Settings("appsettings.json");
 
         Assert.Equal("127.0.0.1", broker.Host);
-        Assert.Contains($"\"127.0.0.1:{broker.Port}:1883\"", Compose);
+        Assert.Contains($"\"127.0.0.1:${{BROKER_PORT:-{broker.Port}}}:1883\"", Compose);
     }
 
     [Fact]

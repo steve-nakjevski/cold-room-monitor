@@ -13,7 +13,7 @@ public sealed class ComposeTests
     [Fact]
     public void Compose_opens_the_database_port_on_this_machine_only()
     {
-        Assert.Contains("\"127.0.0.1:5433:5432\"", Compose);
+        Assert.Contains("\"127.0.0.1:${DATABASE_PORT:-5433}:5432\"", Compose);
         Assert.Single(Compose.Split('\n'), line => line.Contains(":5432"));
     }
 }
