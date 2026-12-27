@@ -92,10 +92,10 @@ describe('OverviewPage', () => {
     await open();
 
     expect(cells().map((link) => words(link.querySelector('.name')))).toEqual([
-      '1Dairy',
-      '4Fish',
-      '6Fruit',
-      '9Frozen vegetables',
+      '1 Dairy',
+      '4 Fish',
+      '6 Fruit',
+      '9 Frozen vegetables',
     ]);
     expect(words(cell('Fish'))).toContain('6.8°C');
     expect(words(cell('Fish'))).toContain('Last reading 14:32:10');

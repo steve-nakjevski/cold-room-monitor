@@ -85,7 +85,7 @@ describe('RoomPage', () => {
     it('names the room and its state', async () => {
       await open();
 
-      expect(words(page.querySelector('h1'))).toBe('4Fish');
+      expect(words(page.querySelector('h1'))).toBe('4 Fish');
       expect(words(page.querySelector('app-state-badge'))).toBe('Alarm');
     });
 
@@ -185,7 +185,7 @@ describe('RoomPage', () => {
       await harness.fixture.whenStable();
 
       expect(page.querySelector('[aria-busy="true"]')).toBeNull();
-      expect(words(page.querySelector('h1'))).toBe('4Fish');
+      expect(words(page.querySelector('h1'))).toBe('4 Fish');
     });
 
     it.each(['/rooms/99', '/rooms/abc'])('says so when there is no room at %s', async (url) => {
@@ -210,7 +210,7 @@ describe('RoomPage', () => {
       await settle(harness.fixture);
 
       expect(page.querySelector('[role="alert"]')).toBeNull();
-      expect(words(page.querySelector('h1'))).toBe('4Fish');
+      expect(words(page.querySelector('h1'))).toBe('4 Fish');
       expect(summary()).toContain('Highest 6.8 °C');
     });
 

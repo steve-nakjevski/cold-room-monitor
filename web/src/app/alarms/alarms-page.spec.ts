@@ -141,7 +141,7 @@ describe('AlarmsPage', () => {
 
       expect(await tabs()).toEqual(['Open 2', 'Past']);
       expect(cells('Fish').slice(0, 5)).toEqual([
-        '4Fish',
+        '4 Fish',
         'Temperature',
         'Today 14:22',
         'Still going on',
@@ -157,7 +157,7 @@ describe('AlarmsPage', () => {
       await showTab(/Past/);
 
       expect(cells('Meat')).toEqual([
-        '2Meat',
+        '2 Meat',
         'No data',
         '26 Dec 22:10',
         '26 Dec 22:41',
@@ -234,7 +234,7 @@ describe('AlarmsPage', () => {
       await settle(harness.fixture);
 
       expect(page.querySelector('[role="alert"]')).toBeNull();
-      expect(cells('Fish')[0]).toBe('4Fish');
+      expect(cells('Fish')[0]).toBe('4 Fish');
     });
 
     it('leads to the login page when the login ran out', async () => {
@@ -410,7 +410,7 @@ describe('AlarmsPage', () => {
 
       await reconnect();
 
-      expect(cells('Fruit')[0]).toBe('6Fruit');
+      expect(cells('Fruit')[0]).toBe('6 Fruit');
     });
 
     it.each([

@@ -3,7 +3,7 @@
 @if (room(); as room) {
   <div class="title-row">
     <h1>
-      <span class="room-number">{{ room.id }}</span>{{ room.name }}
+      <span class="room-number">{{ room.id }}</span> {{ room.name }}
     </h1>
     <app-state-badge [state]="room.state" />
   </div>

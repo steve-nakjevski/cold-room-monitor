@@ -15,8 +15,7 @@
       <tr role="row">
         <td class="room" role="cell">
           <a [routerLink]="['/rooms', row.alarm.roomId]"
-            ><span class="room-number">{{ row.alarm.roomId }}</span
-            >{{ row.alarm.roomName }}</a
+            ><span class="room-number">{{ row.alarm.roomId }}</span> {{ row.alarm.roomName }}</a
           >
         </td>
         <td class="type" role="cell">

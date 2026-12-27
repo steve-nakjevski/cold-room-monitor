@@ -41,7 +41,7 @@
             [attr.aria-label]="cell.spoken"
           >
             <span class="name">
-              <span class="room-number">{{ cell.room.id }}</span>{{ cell.room.name }}
+              <span class="room-number">{{ cell.room.id }}</span> {{ cell.room.name }}
             </span>
             <app-state-badge [state]="cell.room.state" />
             <app-temperature [value]="cell.room.currentTemperature" />
