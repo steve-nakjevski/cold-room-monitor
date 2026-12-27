@@ -1,8 +1,10 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/ColdRoom.Contracts/ColdRoom.Contracts.csproj" />
     <Project Path="src/ColdRoom.Domain/ColdRoom.Domain.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/ColdRoom.Collector.Tests/ColdRoom.Collector.Tests.csproj" />
     <Project Path="tests/ColdRoom.Domain.Tests/ColdRoom.Domain.Tests.csproj" />
   </Folder>
 </Solution>
