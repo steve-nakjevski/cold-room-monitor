@@ -1,0 +1,17 @@
+services:
+  broker:
+    image: eclipse-mosquitto:2.1.4-alpine
+    command: ["/bin/sh", "/mosquitto/config/start.sh"]
+    environment:
+      # Local passwords. They only open a broker that listens on this machine.
+      COLLECTOR_PASSWORD: collector-local
+      SERVER_PASSWORD: server-local
+    ports:
+      - "127.0.0.1:1883:1883"
+    volumes:
+      - ./broker:/mosquitto/config:ro
+      - broker-data:/mosquitto/data
+    restart: unless-stopped
+
+volumes:
+  broker-data:

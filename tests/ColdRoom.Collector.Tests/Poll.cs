@@ -1,6 +1,6 @@
 namespace ColdRoom.Collector.Tests;
 
-public static class Wait
+public static class Poll
 {
     private static readonly TimeSpan Limit = TimeSpan.FromSeconds(20);
 

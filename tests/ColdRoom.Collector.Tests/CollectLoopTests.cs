@@ -82,5 +82,5 @@ public sealed class CollectLoopTests : IDisposable
     }
 
     private Task SavedAsync(int count) =>
-        Wait.UntilAsync(async () => await _database.Outbox().CountAsync(Ct) == count, Ct);
+        Poll.UntilAsync(async () => await _database.Outbox().CountAsync(Ct) == count, Ct);
 }
