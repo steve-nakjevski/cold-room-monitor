@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using ColdRoom.Api.Alarms;
 using ColdRoom.Api.Auth;
 using ColdRoom.Api.Receiving;
 using ColdRoom.Api.Rooms;
@@ -29,6 +30,7 @@ app.UseAuthorization();
 var api = app.MapGroup("/api").AddEndpointFilter<AntiforgeryFilter>();
 api.MapAuth();
 api.MapRooms();
+api.MapAlarms();
 
 await app.Services.PrepareDatabaseAsync(app.Lifetime.ApplicationStopping);
 

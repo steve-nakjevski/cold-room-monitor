@@ -1,3 +1,4 @@
+using ColdRoom.Application.Alarms;
 using ColdRoom.Application.Readings;
 using ColdRoom.Application.Rooms;
 using ColdRoom.Application.Silence;
@@ -15,6 +16,8 @@ public static class ApplicationServices
         services.AddScoped<ListRoomsHandler>();
         services.AddScoped<GetRoomHandler>();
         services.AddScoped<ListReadingsHandler>();
+        services.AddScoped<ListAlarmsHandler>();
+        services.AddScoped<ConfirmAlarmHandler>();
 
         return services;
     }
