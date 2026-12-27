@@ -63,6 +63,8 @@ step before.
 cd e2e
 npm ci
 npx playwright install chromium
+npm run typecheck
+npm run format:check
 npm test
 ```
 

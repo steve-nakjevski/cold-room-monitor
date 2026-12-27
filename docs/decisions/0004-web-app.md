@@ -159,6 +159,8 @@ minutes.
 The tests find everything by its role and its name, as a screen reader does. One goes from the
 login to the logout with the keyboard only.
 
+Playwright runs the tests without looking at the types, so `npm run typecheck` does that.
+
 ## Packages
 
 | Package | Licence | Why |
@@ -171,6 +173,7 @@ login to the logout with the keyboard only.
 | `vitest`, `jsdom`, `prettier` | MIT | unit tests and format |
 | `typescript` | Apache 2.0 | the language |
 | `@playwright/test` | Apache 2.0 | end to end tests |
+| `@types/node` | MIT | type check of the end to end tests |
 
 ## Still not handled
 
@@ -184,4 +187,3 @@ login to the logout with the keyboard only.
   serves it, and with which security headers.
 - **The alarm row for a room without data** has only component tests. The server starts to look
   for quiet rooms after 5 minutes, and the end to end tests do not wait that long.
-- **The end to end tests have no type check.** Playwright runs them without one.
