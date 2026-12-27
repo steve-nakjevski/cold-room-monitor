@@ -19,8 +19,14 @@ public static class InfrastructureServices
         services.AddScoped<IAppDbContext>(provider => provider.GetRequiredService<AppDbContext>());
 
         services
-            .AddIdentityCore<IdentityUser>(options => options.User.RequireUniqueEmail = true)
-            .AddEntityFrameworkStores<AppDbContext>();
+            .AddIdentityCore<IdentityUser>(options =>
+            {
+                options.User.RequireUniqueEmail = true;
+                options.Lockout.MaxFailedAccessAttempts = 5;
+                options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+            })
+            .AddEntityFrameworkStores<AppDbContext>()
+            .AddSignInManager();
 
         services.AddScoped<Seeder>();
 
