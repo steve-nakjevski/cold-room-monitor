@@ -206,6 +206,69 @@ public sealed class RoomsTests(DatabaseFixture databases, BrokerFixture broker) 
     }
 
     [Fact]
+    public async Task With_a_time_only_the_readings_measured_after_it_are_listed()
+    {
+        using var browser = await LoggedInAsync();
+        var known = TestSite.Start.AddSeconds(-20);
+        await _site.AddReadingsAsync(
+            Ct,
+            new Reading(Dairy, known.AddSeconds(-10), 4.0m),
+            new Reading(Dairy, known, 4.1m),
+            new Reading(Dairy, known.AddSeconds(10), 4.2m),
+            new Reading(Dairy, TestSite.Start, 4.3m),
+            new Reading(Fish, TestSite.Start, 1.0m));
+
+        var readings = await browser.GetJsonAsync($"/api/rooms/{Dairy}/readings?after={After(known)}", Ct);
+
+        Assert.Equal(
+            [(known.AddSeconds(10), "4.2"), (TestSite.Start, "4.3")],
+            readings.EnumerateArray().Select(reading => (
+                reading.GetProperty("measuredAt").GetDateTimeOffset(),
+                reading.GetProperty("temperature").GetRawText())));
+    }
+
+    [Fact]
+    public async Task With_the_time_of_the_newest_reading_the_list_is_empty()
+    {
+        using var browser = await LoggedInAsync();
+        await _site.AddReadingsAsync(Ct, new Reading(Dairy, TestSite.Start, 4.3m));
+
+        var readings = await browser.GetJsonAsync($"/api/rooms/{Dairy}/readings?after={After(TestSite.Start)}", Ct);
+
+        Assert.Equal(0, readings.GetArrayLength());
+    }
+
+    [Fact]
+    public async Task A_time_before_the_last_24_hours_does_not_show_older_readings()
+    {
+        using var browser = await LoggedInAsync();
+        var dayAgo = TestSite.Start.AddHours(-24);
+        await _site.AddReadingsAsync(
+            Ct,
+            new Reading(Dairy, dayAgo.AddSeconds(-1), 3.0m),
+            new Reading(Dairy, dayAgo, 3.5m));
+
+        var readings = await browser.GetJsonAsync(
+            $"/api/rooms/{Dairy}/readings?after={After(dayAgo.AddHours(-1))}", Ct);
+
+        Assert.Equal(
+            [dayAgo],
+            readings.EnumerateArray().Select(reading => reading.GetProperty("measuredAt").GetDateTimeOffset()));
+    }
+
+    [Theory]
+    [InlineData("yesterday")]
+    [InlineData("2026-13-45T25:00:00Z")]
+    public async Task A_time_that_cannot_be_read_is_refused(string after)
+    {
+        using var browser = await LoggedInAsync();
+
+        using var response = await browser.GetAsync($"/api/rooms/{Dairy}/readings?after={after}", Ct);
+
+        await Problem.ReadAsync(response, HttpStatusCode.BadRequest, Ct);
+    }
+
+    [Fact]
     public async Task While_the_database_is_away_the_answer_is_a_problem_that_tells_nothing_about_the_failure()
     {
         using var browser = await LoggedInAsync();
@@ -229,6 +292,9 @@ public sealed class RoomsTests(DatabaseFixture databases, BrokerFixture broker) 
 
     private static decimal Parse(string temperature) =>
         decimal.Parse(temperature, System.Globalization.CultureInfo.InvariantCulture);
+
+    private static string After(DateTimeOffset time) =>
+        Uri.EscapeDataString(time.ToString("O", System.Globalization.CultureInfo.InvariantCulture));
 
     private static async Task<JsonElement> DairyAsync(Browser browser) =>
         (await browser.GetJsonAsync("/api/rooms", Ct)).EnumerateArray().Single(room => room.GetProperty("id").GetInt32() == Dairy);

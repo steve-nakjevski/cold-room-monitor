@@ -23,8 +23,8 @@ public static class RoomEndpoints
         await handler.HandleAsync(id, cancellationToken) is { } room ? TypedResults.Ok(room) : TypedResults.NotFound();
 
     private static async Task<Results<Ok<IReadOnlyList<ReadingResponse>>, NotFound>> ListReadingsAsync(
-        int id, ListReadingsHandler handler, CancellationToken cancellationToken) =>
-        await handler.HandleAsync(id, cancellationToken) is { } readings
+        int id, DateTimeOffset? after, ListReadingsHandler handler, CancellationToken cancellationToken) =>
+        await handler.HandleAsync(id, after, cancellationToken) is { } readings
             ? TypedResults.Ok(readings)
             : TypedResults.NotFound();
 }

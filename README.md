@@ -69,7 +69,7 @@ The web app comes in phase 4. Until then the API is what there is:
 | `GET /api/auth/session` | says who is logged in |
 | `POST /api/auth/login`, `POST /api/auth/logout` | starts and ends a session |
 | `GET /api/rooms`, `GET /api/rooms/{id}` | rooms with limits, current temperature and state |
-| `GET /api/rooms/{id}/readings` | the readings of the last 24 hours |
+| `GET /api/rooms/{id}/readings` | the readings of the last 24 hours, with `?after=<time>` only the ones measured later |
 | `GET /api/alarms`, `GET /api/alarms?closed=true` | alarms that need attention, or the closed ones |
 | `POST /api/alarms/{id}/confirm` | confirms an alarm with a note |
 | `/hubs/live` | tells the open pages which room or alarm changed |
