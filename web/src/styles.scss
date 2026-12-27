@@ -21,6 +21,8 @@
   --alarm-tint: light-dark(oklch(0.6 0.2 26 / 0.13), oklch(0.745 0.165 25 / 0.2));
   --warn-tint: light-dark(oklch(0.8 0.15 85 / 0.26), oklch(0.86 0.145 88 / 0.13));
 
+  --hover: light-dark(oklch(0.25 0.045 208 / 0.06), oklch(0.97 0.012 200 / 0.07));
+
   // The names from before, until every screen uses the new ones.
   --board: var(--ground);
   --label: var(--raised);
