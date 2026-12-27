@@ -21,6 +21,10 @@ public sealed class Room
 
     public DateTimeOffset CreatedAt { get; private set; }
 
+    public decimal? CurrentTemperature { get; private set; }
+
+    public DateTimeOffset? LatestReadingAt { get; private set; }
+
     public static Result<Room> Create(
         int id, string name, decimal lowestAllowed, decimal highestAllowed, DateTimeOffset now)
     {
@@ -37,5 +41,18 @@ public sealed class Room
         }
 
         return new Room(id, name.Trim(), lowest, highest, now);
+    }
+
+    public Result Record(Reading reading, DateTimeOffset now)
+    {
+        if (reading.RoomId != Id)
+        {
+            throw new ArgumentException($"The reading belongs to room {reading.RoomId}, not room {Id}.", nameof(reading));
+        }
+
+        LatestReadingAt = reading.MeasuredAt;
+        CurrentTemperature = reading.Temperature;
+
+        return Result.Success;
     }
 }

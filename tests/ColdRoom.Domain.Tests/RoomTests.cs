@@ -52,5 +52,34 @@ public sealed class RoomTests
         Assert.Equal(Decimal(kept), room.HighestAllowed);
     }
 
+    [Fact]
+    public void A_new_room_has_no_current_temperature()
+    {
+        var room = Room.Create(4, "Dairy", 2.0m, 8.0m, Now).Value;
+
+        Assert.Null(room.CurrentTemperature);
+        Assert.Null(room.LatestReadingAt);
+    }
+
+    [Fact]
+    public void A_reading_becomes_the_current_temperature()
+    {
+        var room = Room.Create(4, "Dairy", 2.0m, 8.0m, Now).Value;
+
+        var result = room.Record(new Reading(4, Now.AddSeconds(10), 5.4m), Now.AddSeconds(10));
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(5.4m, room.CurrentTemperature);
+        Assert.Equal(Now.AddSeconds(10), room.LatestReadingAt);
+    }
+
+    [Fact]
+    public void A_reading_of_another_room_is_not_accepted()
+    {
+        var room = Room.Create(4, "Dairy", 2.0m, 8.0m, Now).Value;
+
+        Assert.Throws<ArgumentException>(() => room.Record(new Reading(5, Now, 5.4m), Now));
+    }
+
     private static decimal Decimal(string text) => decimal.Parse(text, CultureInfo.InvariantCulture);
 }
