@@ -1,0 +1,132 @@
+[
+  {
+    "name": "Readings inside the limits raise no alarm",
+    "room": { "lowest": 2.0, "highest": 8.0 },
+    "steps": [
+      { "at": "00:00", "reading": 5.0 },
+      { "at": "04:00", "reading": 5.0 },
+      { "at": "08:00", "reading": 5.0 },
+      { "at": "12:00", "reading": 5.0 },
+      { "at": "16:00", "reading": 5.0 },
+      { "at": "20:00", "reading": 5.0 }
+    ],
+    "expect": { "currentTemperature": 5.0, "alarms": [] }
+  },
+  {
+    "name": "A reading exactly on a limit is allowed",
+    "room": { "lowest": 2.0, "highest": 8.0 },
+    "steps": [
+      { "at": "00:00", "reading": 8.0 },
+      { "at": "04:00", "reading": 8.0 },
+      { "at": "08:00", "reading": 8.0 },
+      { "at": "10:00", "reading": 8.0 },
+      { "at": "12:00", "reading": 2.0 },
+      { "at": "16:00", "reading": 2.0 },
+      { "at": "20:00", "reading": 2.0 },
+      { "at": "22:00", "reading": 2.0 }
+    ],
+    "expect": { "currentTemperature": 2.0, "alarms": [] }
+  },
+  {
+    "name": "A door open for less than 10 minutes raises no alarm",
+    "room": { "lowest": 2.0, "highest": 8.0 },
+    "steps": [
+      { "at": "00:00", "reading": 9.0 },
+      { "at": "04:00", "reading": 9.0 },
+      { "at": "08:00", "reading": 9.0 },
+      { "at": "09:50", "reading": 9.0 },
+      { "at": "09:55", "reading": 5.0 }
+    ],
+    "expect": { "currentTemperature": 5.0, "alarms": [] }
+  },
+  {
+    "name": "Outside the limits for 10 minutes raises an alarm",
+    "room": { "lowest": 2.0, "highest": 8.0 },
+    "steps": [
+      { "at": "00:00", "reading": 9.0 },
+      { "at": "04:00", "reading": 9.0 },
+      { "at": "08:00", "reading": 9.0 },
+      { "at": "10:00", "reading": 9.0 }
+    ],
+    "expect": {
+      "currentTemperature": 9.0,
+      "alarms": [{ "type": "temperature", "startedAt": "10:00", "endedAt": null }]
+    }
+  },
+  {
+    "name": "The alarm starts 10 minutes after the first reading outside the limits",
+    "room": { "lowest": 2.0, "highest": 8.0 },
+    "steps": [
+      { "at": "00:00", "reading": 9.0 },
+      { "at": "04:00", "reading": 9.0 },
+      { "at": "08:00", "reading": 9.0 },
+      { "at": "09:30", "reading": 9.0 },
+      { "at": "10:30", "reading": 9.0 }
+    ],
+    "expect": {
+      "currentTemperature": 9.0,
+      "alarms": [{ "type": "temperature", "startedAt": "10:00", "endedAt": null }]
+    }
+  },
+  {
+    "name": "A freezer that is too warm for 10 minutes raises an alarm",
+    "room": { "lowest": -22.0, "highest": -18.0 },
+    "steps": [
+      { "at": "00:00", "reading": -17.9 },
+      { "at": "04:00", "reading": -17.9 },
+      { "at": "08:00", "reading": -17.9 },
+      { "at": "10:00", "reading": -17.9 }
+    ],
+    "expect": {
+      "currentTemperature": -17.9,
+      "alarms": [{ "type": "temperature", "startedAt": "10:00", "endedAt": null }]
+    }
+  },
+  {
+    "name": "Too cold for 10 minutes raises an alarm",
+    "room": { "lowest": 2.0, "highest": 8.0 },
+    "steps": [
+      { "at": "00:00", "reading": 1.9 },
+      { "at": "04:00", "reading": 1.9 },
+      { "at": "08:00", "reading": 1.9 },
+      { "at": "10:00", "reading": 1.9 }
+    ],
+    "expect": {
+      "currentTemperature": 1.9,
+      "alarms": [{ "type": "temperature", "startedAt": "10:00", "endedAt": null }]
+    }
+  },
+  {
+    "name": "A normal reading starts the 10 minutes again",
+    "room": { "lowest": 2.0, "highest": 8.0 },
+    "steps": [
+      { "at": "00:00", "reading": 9.0 },
+      { "at": "03:00", "reading": 9.0 },
+      { "at": "06:00", "reading": 9.0 },
+      { "at": "06:10", "reading": 5.0 },
+      { "at": "06:20", "reading": 9.0 },
+      { "at": "09:20", "reading": 9.0 },
+      { "at": "12:20", "reading": 9.0 }
+    ],
+    "expect": { "currentTemperature": 9.0, "alarms": [] }
+  },
+  {
+    "name": "A room that stays warm has one alarm",
+    "room": { "lowest": 2.0, "highest": 8.0 },
+    "steps": [
+      { "at": "00:00", "reading": 9.0 },
+      { "at": "04:00", "reading": 9.0 },
+      { "at": "08:00", "reading": 9.0 },
+      { "at": "12:00", "reading": 9.0 },
+      { "at": "16:00", "reading": 9.0 },
+      { "at": "20:00", "reading": 9.0 },
+      { "at": "24:00", "reading": 9.0 },
+      { "at": "28:00", "reading": 9.0 },
+      { "at": "30:00", "reading": 9.0 }
+    ],
+    "expect": {
+      "currentTemperature": 9.0,
+      "alarms": [{ "type": "temperature", "startedAt": "10:00", "endedAt": null }]
+    }
+  }
+]

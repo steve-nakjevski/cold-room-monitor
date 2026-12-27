@@ -9,6 +9,9 @@
     <ProjectReference Include="..\..\src\ColdRoom.Domain\ColdRoom.Domain.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="..\alarm-cases.json" Link="alarm-cases.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>

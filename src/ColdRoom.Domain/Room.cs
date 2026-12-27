@@ -2,6 +2,8 @@ namespace ColdRoom.Domain;
 
 public sealed class Room
 {
+    private readonly List<Alarm> _alarms = [];
+
     private Room(int id, string name, decimal lowestAllowed, decimal highestAllowed, DateTimeOffset createdAt)
     {
         Id = id;
@@ -24,6 +26,10 @@ public sealed class Room
     public decimal? CurrentTemperature { get; private set; }
 
     public DateTimeOffset? LatestReadingAt { get; private set; }
+
+    public DateTimeOffset? OutsideSince { get; private set; }
+
+    public IReadOnlyCollection<Alarm> Alarms => _alarms;
 
     public static Result<Room> Create(
         int id, string name, decimal lowestAllowed, decimal highestAllowed, DateTimeOffset now)
@@ -53,6 +59,30 @@ public sealed class Room
         LatestReadingAt = reading.MeasuredAt;
         CurrentTemperature = reading.Temperature;
 
+        if (IsAllowed(reading.Temperature))
+        {
+            OutsideSince = null;
+        }
+        else
+        {
+            OutsideSince ??= reading.MeasuredAt;
+            if (reading.MeasuredAt - OutsideSince >= AlarmRules.OutsideLimits)
+            {
+                Start(AlarmType.Temperature, OutsideSince.Value + AlarmRules.OutsideLimits);
+            }
+        }
+
         return Result.Success;
+    }
+
+    private bool IsAllowed(decimal temperature) =>
+        temperature >= LowestAllowed && temperature <= HighestAllowed;
+
+    private void Start(AlarmType type, DateTimeOffset at)
+    {
+        if (!_alarms.Any(alarm => alarm.Type == type && alarm.IsOpen))
+        {
+            _alarms.Add(new Alarm(Id, type, at));
+        }
     }
 }
