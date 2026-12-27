@@ -17,5 +17,6 @@ public sealed class WatchedClock(DateTimeOffset start) : FakeTimeProvider(start)
         return timer;
     }
 
-    public Task NextTimerAsync(CancellationToken cancellationToken) => _timers.WaitAsync(cancellationToken);
+    public async Task NextTimerAsync(CancellationToken cancellationToken) =>
+        Assert.True(await _timers.WaitAsync(TimeSpan.FromSeconds(20), cancellationToken), "No timer was set in time.");
 }
