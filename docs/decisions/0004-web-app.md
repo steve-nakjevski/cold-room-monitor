@@ -118,32 +118,46 @@ The text is lost when the user leaves the page, or when the login runs out.
 Each of the four states has its own word and its own icon. The word is always there, on a phone
 too.
 
-| State | Icon | On the limits mark |
+| State | Icon | On the band |
 |---|---|---|
 | Normal | tick in a circle | a dot inside the band |
-| Outside limits | arrow through a line | a triangle outside the band |
-| Alarm | bell | a dot with a ring |
-| No data | dashed circle with a slash | a dashed, hollow dot at the last value |
+| Outside limits | arrow through a line, up when too warm, down when too cold | a round mark with the icon, outside the band |
+| Alarm | bell | a round mark with the icon, outside the band |
+| No data | dashed circle with a slash | the icon in the middle of the band |
+
+An old temperature says nothing about now. So the mark of a room without data does not stand at
+the last value.
 
 "No data" means the sensor is quiet. "Live connection lost" means this page cannot hear the
 server. They have different words and different places.
 
-A normal room has no state colour, so the rooms that need somebody stand out. One line above
-the rooms names them as links. The rooms themselves always stay in the order of their numbers.
+A normal room has no state colour, so the rooms that need somebody stand out. The heading says how
+many there are. On a wide screen the names stand next to it as links. The rooms themselves always
+stay in the order of their numbers.
 
 ## 7. The design
 
-The look comes from a printed shipping carton: pale board, a white label, one blue ink and heavy,
-narrow numbers. Cartons carry a mark for the allowed temperature, and each room has one: a band
-between the lowest and the highest allowed value, with a pointer for the reading. The band is in
-the same place for every room, so dairy and frozen fish can be compared at a glance.
+One band runs across the page. It is the allowed range, and every room has its mark on it. A mark
+above the band is too warm, a mark below it is too cold. The band is in the same place for every
+room, although each room has its own limits, so dairy and frozen fish can be compared at a glance.
 
+A mark far outside its limits stops at the edge of its area. The number under it says how far it
+really is.
+
+- **Wide and narrow.** From 1100 px the rooms are columns and the band lies across the page. Below
+  that they are rows and the band stands upright, with too cold on the left and too warm on the
+  right.
+- **No scrolling.** On a desk all rooms fit a window of 1366 x 650. The areas above and below the
+  band shrink with the window, the texts do not. On a phone of 375 x 812 all twelve rooms fit too.
+  Tests check both, also with five rooms in trouble, and that no mark covers a text.
+- **The other screens** use the same band. It is the allowed range in the chart of a room, and the
+  background of the login.
 - **Light and dark** follow the system setting.
 - **Contrast.** Every text has at least 4.5 to 1 against what is behind it, which is what WCAG
   2.2 asks for at level AA. A test reads the real colours from each page, in both modes.
-- **Phone.** Below 700 px the rooms become rows and the navigation moves to the bottom. A test
-  checks that no screen scrolls sideways at 375 px.
-- **Font.** Archivo comes with the app. The page asks no other host for anything.
+- **Phone.** Below 700 px the navigation moves to the bottom. A test checks that no screen scrolls
+  sideways at 375 px.
+- **Font.** Mona Sans comes with the app. The page asks no other host for anything.
 
 ## 8. The end to end tests have their own system
 
@@ -168,7 +182,7 @@ Playwright runs the tests without looking at the types, so `npm run typecheck` d
 | Angular, Angular Material and CDK | MIT | named in the specification |
 | `rxjs`, `tslib` | Apache 2.0, 0BSD | Angular needs them |
 | `@microsoft/signalr` | MIT | the browser side of the live connection |
-| `@fontsource-variable/archivo` | SIL Open Font License 1.1 | the font files |
+| `@fontsource-variable/mona-sans` | SIL Open Font License 1.1 | the font files |
 | `eslint`, `@eslint/js`, `typescript-eslint`, `angular-eslint` | MIT | lint |
 | `vitest`, `jsdom`, `prettier` | MIT | unit tests and format |
 | `typescript` | Apache 2.0 | the language |
@@ -177,6 +191,7 @@ Playwright runs the tests without looking at the types, so `npm run typecheck` d
 
 ## Still not handled
 
+- **A smaller phone, or the bar for a lost connection,** takes room from the list. Then it scrolls.
 - **A reading that arrives out of order** is missing from a chart that is already open, until
   the chart loads completely again. The collector sends the oldest first, so this is rare.
 - **A connection that dies without a word** is noticed after up to 30 seconds. That is how long
