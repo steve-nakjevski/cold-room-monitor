@@ -1,8 +1,19 @@
+@use '@angular/material' as mat;
+
 :host {
   display: block;
 }
 
 main {
+  // The red of the other screens is too dark on the band in dark mode.
+  --alarm: light-dark(oklch(0.485 0.19 26), oklch(0.81 0.12 25));
+
+  @include mat.form-field-overrides(
+    (
+      error-text-color: var(--alarm),
+    )
+  );
+
   display: grid;
   justify-items: center;
   margin-top: 116px;
