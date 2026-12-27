@@ -13,9 +13,7 @@
 @if (lists(); as lists) {
   <mat-tab-group animationDuration="0ms" mat-stretch-tabs="false" preserveContent>
     <mat-tab>
-      <ng-template mat-tab-label>
-        Open <span class="count">{{ lists.open.length }}</span>
-      </ng-template>
+      <ng-template mat-tab-label> Open ({{ lists.open.length }}) </ng-template>
       @if (open().length > 0) {
         <app-alarm-table
           label="Open alarms"
@@ -28,7 +26,7 @@
           (closed)="closeForm($event)"
         />
       } @else {
-        <p class="card empty">No open alarms.</p>
+        <p class="empty">No open alarms.</p>
       }
     </mat-tab>
     <mat-tab label="Past">
@@ -38,12 +36,12 @@
           <p class="second">Only the newest {{ mostPast }} alarms are shown.</p>
         }
       } @else {
-        <p class="card empty">No past alarms.</p>
+        <p class="empty">No past alarms.</p>
       }
     </mat-tab>
   </mat-tab-group>
 } @else if (!loaded.error()) {
-  <div class="card waiting" aria-busy="true">
+  <div class="waiting" aria-busy="true">
     <span class="visually-hidden">Loading the alarms</span>
     @for (placeholder of placeholders; track placeholder) {
       <span class="skeleton"></span>

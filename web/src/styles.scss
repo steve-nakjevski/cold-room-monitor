@@ -92,7 +92,9 @@ html {
       outlined-outline-color: var(--edge),
       outlined-outline-width: 1.5px,
       outlined-hover-outline-color: var(--ink),
+      container-text-tracking: 0,
       subscript-text-size: 0.875rem,
+      subscript-text-tracking: 0,
       subscript-text-weight: 600,
     )
   );
@@ -129,6 +131,33 @@ body {
 .mat-mdc-button-base:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 2px;
+}
+
+.mat-mdc-form-field .mat-mdc-text-field-wrapper {
+  border-radius: 12px;
+  background: var(--ground);
+}
+
+// The underline of a tab is as wide as its word.
+.mat-mdc-tab-labels {
+  gap: 12px;
+  padding-inline: calc(var(--side) - 8px);
+
+  .mat-mdc-tab {
+    min-width: 0;
+    padding-inline: 8px;
+
+    &:focus-visible {
+      border-radius: 8px;
+      outline: 3px solid var(--accent);
+      outline-offset: -3px;
+    }
+  }
+
+  .mdc-tab-indicator {
+    left: 8px;
+    width: calc(100% - 16px);
+  }
 }
 
 // The message under a field starts where the label above the field starts.

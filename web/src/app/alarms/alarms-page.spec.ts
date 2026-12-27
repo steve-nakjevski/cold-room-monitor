@@ -139,7 +139,7 @@ describe('AlarmsPage', () => {
     it('shows the open alarms first, with their number', async () => {
       await open();
 
-      expect(await tabs()).toEqual(['Open 2', 'Past']);
+      expect(await tabs()).toEqual(['Open (2)', 'Past']);
       expect(cells('Fish').slice(0, 5)).toEqual([
         '4 Fish',
         'Temperature',
@@ -286,7 +286,7 @@ describe('AlarmsPage', () => {
       await send(typed, 'Vegetables');
 
       expect(block('Vegetables')).toBeNull();
-      expect(await tabs()).toEqual(['Open 1', 'Past']);
+      expect(await tabs()).toEqual(['Open (1)', 'Past']);
       expect(words(page.querySelector('[role="status"]'))).toBe(
         'Alarm in room 7 Vegetables confirmed. It is now under Past.',
       );

@@ -3,18 +3,18 @@
 :host {
   @include mat.tabs-overrides(
     (
-      container-height: 44px,
-      active-indicator-color: var(--print),
+      container-height: 46px,
+      active-indicator-color: var(--accent),
       active-indicator-height: 3px,
-      active-label-text-color: var(--print),
-      active-hover-label-text-color: var(--print),
-      active-focus-label-text-color: var(--print),
-      active-hover-indicator-color: var(--print),
-      active-focus-indicator-color: var(--print),
+      active-label-text-color: var(--ink),
+      active-hover-label-text-color: var(--ink),
+      active-focus-label-text-color: var(--ink),
+      active-hover-indicator-color: var(--accent),
+      active-focus-indicator-color: var(--accent),
       inactive-label-text-color: var(--ink-2),
       label-text-size: 1rem,
       label-text-weight: 600,
-      divider-color: var(--rule),
+      divider-color: var(--line),
       divider-height: 1.5px,
     )
   );
@@ -29,39 +29,26 @@
   }
 }
 
-.count {
-  min-width: 22px;
-  box-sizing: border-box;
-  margin-left: 8px;
-  padding: 1px 6px;
-  border-radius: 999px;
-  background: var(--print);
-  color: var(--on-print);
-  font-size: 0.8125rem;
-  font-weight: 700;
-  text-align: center;
-}
+// The list goes from edge to edge, the text in it keeps the space at the sides.
+mat-tab-group {
+  max-width: none;
+  margin-inline: calc(-1 * var(--side));
 
-mat-tab-group .card,
-app-alarm-table {
-  display: block;
-  margin-top: 14px;
-}
-
-mat-tab-group .second {
-  margin-top: 10px;
+  .second {
+    margin-top: 10px;
+    padding-inline: var(--side);
+  }
 }
 
 .empty {
-  padding: 20px;
+  padding: 24px var(--side);
 }
 
 .waiting {
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  margin-top: 58px;
-  padding: 24px 16px;
+  gap: 32px;
+  margin-top: 64px;
 
   .skeleton {
     height: 20px;

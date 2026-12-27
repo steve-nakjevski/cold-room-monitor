@@ -8,7 +8,7 @@ import { ConfirmForm } from './confirm-form';
 
 const typeWords: Record<AlarmType, string> = { temperature: 'Temperature', noData: 'No data' };
 
-/** One list of alarms. On a narrow screen the styles turn each row into a card. */
+/** One list of alarms. On a narrow screen the styles stack the cells of a row. */
 @Component({
   selector: 'app-alarm-table',
   imports: [ConfirmForm, Icon, MatButton, RouterLink],
