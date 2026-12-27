@@ -1,0 +1,27 @@
+<app-top-bar>
+  <nav aria-label="Main">
+    <a routerLink="/" [attr.aria-current]="onAlarms() ? null : 'page'">
+      <app-icon name="rooms" [size]="22" />Rooms
+    </a>
+    <a routerLink="/alarms" [attr.aria-current]="onAlarms() ? 'page' : null">
+      <app-icon name="alarm" [size]="22" />Alarms
+    </a>
+  </nav>
+
+  <div class="who">
+    <span class="email">{{ session()?.email }}</span>
+    <button matButton="outlined" type="button" (click)="logOut()">
+      <app-icon name="logOut" [size]="18" />Log out
+    </button>
+  </div>
+</app-top-bar>
+
+@if (logOutFailed()) {
+  <p class="problem" role="alert">
+    <app-icon name="noData" [size]="18" />Could not log out. Try again.
+  </p>
+}
+
+<main>
+  <router-outlet />
+</main>

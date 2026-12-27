@@ -1,0 +1,125 @@
+@use '@angular/material' as mat;
+
+nav {
+  display: flex;
+  align-self: stretch;
+  gap: 8px;
+}
+
+nav a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: -3px;
+  padding: 0 14px;
+  border-bottom: 3px solid transparent;
+  color: inherit;
+  text-decoration: none;
+  opacity: 0.82;
+
+  &:hover,
+  &[aria-current] {
+    opacity: 1;
+  }
+
+  &[aria-current] {
+    border-bottom-color: var(--on-shell);
+  }
+
+  &:focus-visible {
+    outline-color: var(--on-shell);
+    outline-offset: -5px;
+  }
+}
+
+nav app-icon {
+  display: none;
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-left: auto;
+  font-size: 0.875rem;
+
+  button {
+    @include mat.button-overrides(
+      (
+        outlined-label-text-color: var(--on-shell),
+        outlined-outline-color: oklch(0.97 0.012 82 / 0.55),
+        outlined-state-layer-color: var(--on-shell),
+        outlined-ripple-color: oklch(0.97 0.012 82 / 0.12),
+      )
+    );
+
+    &:focus-visible {
+      outline-color: var(--on-shell);
+    }
+  }
+
+  app-icon {
+    margin-right: 6px;
+    vertical-align: -4px;
+  }
+}
+
+.problem {
+  display: flex;
+  gap: 8px;
+  padding: 10px 24px;
+  background: var(--alarm-bg);
+  color: var(--alarm);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+// On a phone the two lists move to a bar at the thumb.
+@media (max-width: 700px) {
+  nav {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    height: 60px;
+    padding-bottom: env(safe-area-inset-bottom);
+    border-top: 1px solid var(--rule);
+    background: var(--label);
+  }
+
+  nav a {
+    justify-content: center;
+    margin: 0;
+    border-top: 3px solid transparent;
+    border-bottom: 0;
+    color: var(--ink-2);
+    opacity: 1;
+
+    &[aria-current] {
+      border-top-color: var(--print);
+      color: var(--print);
+    }
+
+    &:focus-visible {
+      outline-color: var(--print);
+    }
+  }
+
+  nav app-icon {
+    display: inline-flex;
+  }
+
+  .email {
+    display: none;
+  }
+
+  .problem {
+    padding: 10px 16px;
+  }
+
+  main {
+    padding-bottom: calc(60px + env(safe-area-inset-bottom));
+  }
+}

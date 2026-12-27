@@ -45,6 +45,37 @@ html {
     )
   );
 
+  @include mat.button-overrides(
+    (
+      filled-container-height: 44px,
+      filled-horizontal-padding: 18px,
+      filled-label-text-size: 1rem,
+      filled-label-text-weight: 600,
+      outlined-container-height: 36px,
+      outlined-horizontal-padding: 16px,
+      outlined-label-text-size: 0.875rem,
+      outlined-label-text-weight: 600,
+      outlined-outline-color: var(--print),
+      outlined-outline-width: 1.5px,
+      text-container-height: 36px,
+      text-horizontal-padding: 16px,
+      text-label-text-size: 0.875rem,
+      text-label-text-weight: 600,
+    )
+  );
+  @include mat.form-field-overrides(
+    (
+      container-height: 44px,
+      container-vertical-padding: 10px,
+      outlined-container-shape: 8px,
+      outlined-outline-color: var(--ink-2),
+      outlined-outline-width: 1.5px,
+      outlined-hover-outline-color: var(--ink),
+      subscript-text-size: 0.875rem,
+      subscript-text-weight: 600,
+    )
+  );
+
   scrollbar-color: var(--rule) var(--board);
 }
 
@@ -67,9 +98,16 @@ body {
   color: var(--on-print);
 }
 
-:focus-visible {
+:focus-visible,
+.mat-mdc-button-base:focus-visible {
   outline: 2px solid var(--print);
   outline-offset: 2px;
+}
+
+// The message under a field starts where the label above the field starts.
+.mat-mdc-form-field-error-wrapper,
+.mat-mdc-form-field-hint-wrapper {
+  padding: 0;
 }
 
 h1,
