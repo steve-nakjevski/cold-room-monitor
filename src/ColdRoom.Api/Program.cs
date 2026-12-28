@@ -16,6 +16,7 @@ builder.Services.AddInfrastructure();
 builder.Services.AddApplication();
 builder.Services.AddLogin();
 builder.Services.AddProblemDetails();
+builder.Services.AddCompression();
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase)));
 builder.Services.Configure<BrokerOptions>(builder.Configuration.GetSection(BrokerOptions.SectionName));
@@ -29,6 +30,7 @@ var app = builder.Build();
 app.UseSecurityHeaders();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+app.UseCompression();
 app.UseWebAppFiles();
 app.UseAuthentication();
 app.UseAuthorization();
