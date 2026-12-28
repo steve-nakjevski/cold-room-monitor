@@ -221,6 +221,28 @@ describe('Live', () => {
       expect(backend.calls).toEqual(['session', 'disconnect']);
     });
 
+    it('loads an open screen once more when it is ready for the first time', async () => {
+      await backend.disconnect();
+      TestBed.tick();
+      const rooms = watching((screen) => live.watchRooms(screen));
+
+      await backend.connect();
+      TestBed.tick();
+      await pass(5000);
+
+      expect(rooms.changes).toBe(1);
+      expect(rooms.reconnects).toBe(0);
+      expect(live.lost()).toBe(false);
+    });
+
+    it('does not load a screen again that was opened after it was ready', async () => {
+      const rooms = watching((screen) => live.watchRooms(screen));
+      TestBed.tick();
+      await pass(5000);
+
+      expect(rooms.changes).toBe(0);
+    });
+
     it('forgets the last update after the logout', async () => {
       await backend.disconnect();
       TestBed.tick();
