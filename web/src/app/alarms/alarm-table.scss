@@ -5,38 +5,63 @@ table {
   font-size: 0.9375rem;
 }
 
-th {
+th,
+td {
   box-sizing: border-box;
-  padding: 10px 16px;
-  color: var(--ink-2);
-  font-size: 0.8125rem;
-  font-weight: 600;
+  padding: 16px 12px;
   text-align: left;
+  vertical-align: top;
+
+  &:first-child {
+    padding-left: var(--side);
+  }
+
+  &:last-child {
+    padding-right: var(--side);
+  }
 }
 
-th:first-child {
-  width: 17%;
-}
+th {
+  padding-bottom: 10px;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  font-weight: 600;
 
-th:nth-child(2) {
-  width: 148px;
-}
+  &:first-child {
+    width: 18%;
+  }
 
-th:nth-child(3),
-th:nth-child(4) {
-  width: 132px;
-}
+  &:nth-child(2) {
+    width: 160px;
+  }
 
-th:nth-child(5) {
-  width: 19%;
+  &:nth-child(3) {
+    width: 132px;
+  }
+
+  &:nth-child(4) {
+    width: 144px;
+  }
+
+  &:nth-child(5) {
+    width: 19%;
+  }
 }
 
 td {
-  box-sizing: border-box;
-  height: 60px;
-  padding: 10px 16px;
-  border-top: 1px solid var(--rule);
   overflow-wrap: anywhere;
+}
+
+tbody + tbody:not(.form-open) td {
+  border-top: 1.5px solid var(--line);
+}
+
+.form-open {
+  background: var(--raised);
+
+  + tbody:not(.form-open) td {
+    border-top-color: transparent;
+  }
 }
 
 .room a {
@@ -48,18 +73,26 @@ td {
   }
 }
 
-.type app-icon {
-  margin-right: 8px;
-  vertical-align: -4px;
+.type {
+  font-weight: 600;
+
+  app-icon {
+    margin-right: 8px;
+    vertical-align: -4px;
+  }
+}
+
+.temperature,
+.ongoing {
+  color: var(--alarm);
+}
+
+.ongoing {
+  font-weight: 600;
 }
 
 .name {
   display: none;
-}
-
-.ongoing {
-  color: var(--alarm);
-  font-weight: 600;
 }
 
 .when {
@@ -70,35 +103,29 @@ td {
   color: var(--ink-2);
 }
 
-.note .value {
-  white-space: pre-line;
+.note {
+  .value {
+    white-space: pre-line;
+  }
+
+  // The button is taller than a line of text, but the row stays as high as the others.
+  button {
+    height: 40px;
+    margin-block: -9px;
+  }
 }
 
-.form-open td {
-  background: var(--alarm-bg);
+// The form starts under the second column.
+td.form {
+  padding: 4px var(--side) 24px calc(18% + 12px);
 }
 
-.form-open:last-child tr:last-child td {
-  border-radius: 0 0 11px 11px;
-}
-
-.form {
-  height: auto;
-  padding-bottom: 16px;
-  border-top: 0;
-}
-
-@media (max-width: 900px) {
+@media (max-width: 1000px) {
   table,
   tbody,
   tr,
   td {
     display: block;
-  }
-
-  table {
-    border: 0;
-    background: none;
   }
 
   thead {
@@ -110,44 +137,48 @@ td {
   }
 
   tbody {
-    padding: 12px 14px;
-    border: 1px solid var(--rule);
-    border-radius: 12px;
-    background: var(--label);
+    padding: 14px var(--side) 16px;
+  }
 
-    & + & {
-      margin-top: 10px;
-    }
+  tbody + tbody:not(.form-open) {
+    border-top: 1.5px solid var(--line);
+  }
 
-    &.form-open {
-      background: var(--alarm-bg);
-    }
+  .form-open + tbody:not(.form-open) {
+    border-top-color: transparent;
   }
 
   tr:first-child {
     display: grid;
     grid-template-columns: 1fr auto;
-    gap: 6px 12px;
+    gap: 3px 12px;
   }
 
-  td,
-  .form-open:last-child tr:last-child td {
-    height: auto;
+  tbody td,
+  tbody + tbody:not(.form-open) td {
     padding: 0;
     border: 0;
-    border-radius: 0;
-    background: none;
   }
 
   td:nth-child(n + 3) {
     display: grid;
     grid-column: 1 / -1;
-    grid-template-columns: 88px minmax(0, 1fr);
+    grid-template-columns: 84px minmax(0, 1fr);
+    gap: 12px;
   }
 
   .room,
   .type {
     margin-bottom: 4px;
+  }
+
+  .room {
+    font-size: 1.0625rem;
+  }
+
+  .type {
+    font-size: 0.875rem;
+    line-height: 1.6875rem;
   }
 
   .name {
@@ -158,7 +189,7 @@ td {
   .note button {
     grid-column: 1 / -1;
     height: 44px;
-    margin-top: 6px;
+    margin-block: 9px 0;
   }
 
   .note:empty {
@@ -167,7 +198,6 @@ td {
 
   tr:last-child td.form {
     display: block;
-    margin-top: 12px;
-    padding: 0;
+    margin-top: 14px;
   }
 }

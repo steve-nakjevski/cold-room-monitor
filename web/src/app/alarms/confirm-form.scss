@@ -7,13 +7,11 @@ form {
 
 .heading {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 8px;
+  flex-direction: column;
 }
 
 label {
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   font-weight: 600;
 }
 

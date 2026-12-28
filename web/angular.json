@@ -31,7 +31,7 @@
                 "input": "public"
               }
             ],
-            "styles": ["@fontsource-variable/archivo/wdth.css", "src/styles.scss"]
+            "styles": ["@fontsource-variable/mona-sans/wdth.css", "src/styles.scss"]
           },
           "configurations": {
             "production": {
@@ -43,7 +43,7 @@
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "4kB",
+                  "maximumWarning": "6kB",
                   "maximumError": "8kB"
                 }
               ],

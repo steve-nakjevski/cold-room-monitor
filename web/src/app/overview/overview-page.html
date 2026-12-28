@@ -1,76 +1,81 @@
 <div class="title-row">
-  <h1>Rooms</h1>
+  <h1>{{ heading() }}</h1>
+  @if (attention().length > 0) {
+    <p class="attention">
+      @for (room of attention(); track room.id) {
+        <a
+          [routerLink]="['/rooms', room.id]"
+          [attr.data-state]="room.state"
+          [attr.aria-label]="'Room ' + room.id + ', ' + room.name + ', ' + stateWords[room.state]"
+        >
+          <app-icon [name]="stateIcon(room)" [size]="18" /><span>{{ room.name }}</span>
+        </a>
+      }
+    </p>
+  }
   @if (updated(); as at) {
-    <p class="second">Updated {{ at }}</p>
+    <p class="updated second">Updated {{ at }}</p>
   }
 </div>
 
 @if (loaded.hasValue()) {
   @if (cells().length === 0) {
-    <p class="card empty">No rooms yet.</p>
+    <p>No rooms yet.</p>
   } @else {
-    @if (attention().length === 0) {
-      <p class="attention calm">
-        <app-icon name="normal" [size]="18" />All {{ cells().length }} rooms are normal.
-      </p>
-    } @else {
-      <p class="attention">
-        <b>
-          {{ attention().length }} of {{ cells().length }} rooms
-          {{ attention().length === 1 ? 'needs' : 'need' }} attention
-        </b>
-        @for (room of attention(); track room.id) {
-          <a
-            class="chip"
-            [routerLink]="['/rooms', room.id]"
-            [attr.data-state]="room.state"
-            [attr.aria-label]="'Room ' + room.id + ', ' + room.name + ', ' + stateWords[room.state]"
-          >
-            <app-icon [name]="room.state" [size]="18" />{{ room.id }} {{ room.name }}
-          </a>
+    <div class="board">
+      <ng-container [ngTemplateOutlet]="labels" />
+      <ul class="rooms">
+        @for (cell of cells(); track cell.room.id) {
+          <li>
+            <a
+              [routerLink]="['/rooms', cell.room.id]"
+              [attr.data-state]="cell.room.state"
+              [attr.aria-label]="cell.spoken"
+            >
+              <span class="name">
+                <span class="room-number">{{ cell.room.id }}</span> {{ cell.room.name }}
+              </span>
+              <app-room-mark [room]="cell.room" />
+              <app-temperature [value]="cell.room.currentTemperature" />
+              <app-state-badge [room]="cell.room" />
+              @if (cell.allowed; as range) {
+                <span class="range">{{ range }}</span>
+              }
+              @if (cell.lastReading; as at) {
+                <span class="last"><span class="key">Last reading </span>{{ at }}</span>
+              }
+            </a>
+          </li>
         }
-      </p>
-    }
-
-    <ul class="rooms">
-      @for (cell of cells(); track cell.room.id) {
-        <li>
-          <a
-            [routerLink]="['/rooms', cell.room.id]"
-            [attr.data-state]="cell.room.state"
-            [attr.aria-label]="cell.spoken"
-          >
-            <span class="name">
-              <span class="room-number">{{ cell.room.id }}</span> {{ cell.room.name }}
-            </span>
-            <app-state-badge [state]="cell.room.state" />
-            <app-temperature [value]="cell.room.currentTemperature" />
-            <app-limits-mark
-              [lowest]="cell.room.lowestAllowed"
-              [highest]="cell.room.highestAllowed"
-              [temperature]="cell.room.currentTemperature"
-              [state]="cell.room.state"
-              [small]="phone()"
-            />
-            @if (cell.lastReading; as at) {
-              <span class="last second">Last reading {{ at }}</span>
-            }
-          </a>
-        </li>
-      }
-    </ul>
+      </ul>
+    </div>
   }
 } @else if (loaded.error()) {
   <app-load-problem (again)="loaded.reload()">Could not load the rooms.</app-load-problem>
 } @else {
-  <div class="rooms" aria-busy="true">
+  <div class="board" aria-busy="true">
     <span class="visually-hidden">Loading the rooms</span>
-    @for (placeholder of placeholders; track placeholder) {
-      <div class="placeholder">
-        <span class="skeleton"></span>
-        <span class="skeleton"></span>
-        <span class="skeleton"></span>
-      </div>
-    }
+    <ng-container [ngTemplateOutlet]="labels" />
+    <ul class="rooms" aria-hidden="true">
+      @for (placeholder of placeholders; track placeholder) {
+        <li>
+          <div class="placeholder">
+            <span class="skeleton"></span>
+            <span class="skeleton"></span>
+          </div>
+        </li>
+      }
+    </ul>
   </div>
 }
+
+<!-- A screen reader hears the same words in the sentence of each room. -->
+<ng-template #labels>
+  <div class="labels" aria-hidden="true">
+    <span class="warm">Too warm</span>
+    <span class="allowed">Allowed</span>
+    <span class="cold">Too cold</span>
+    <span class="now">Now, °C</span>
+    <span class="read">Last reading</span>
+  </div>
+</ng-template>

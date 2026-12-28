@@ -23,6 +23,8 @@ const screens: { name: string; open: (page: Page) => Promise<void> }[] = [
     name: 'room',
     open: async (page) => {
       await logIn(page);
+      // The alarm comes last, so all readings are stored when it shows.
+      await expect(roomInList(page, alarmRoom)).toHaveAccessibleName(/, Alarm/);
       await page.goto(`/rooms/${alarmRoom.id}`);
       await expect(page.getByRole('img', { name: /Highest 7\.4 °C/ })).toBeVisible();
     },

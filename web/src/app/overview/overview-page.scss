@@ -1,230 +1,432 @@
+// The same markup in two layouts. Below 1100 px every room is a row and the band stands upright,
+// from 1100 px every room is a column and the band lies across the page.
+// Each room draws its own piece of the band. The areas next to it are "too warm" and "too cold".
+
 .attention {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 10px;
+  gap: 2px 18px;
 
-  b {
-    margin-right: 6px;
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 24px;
+    color: var(--ink);
+    text-decoration: none;
+    white-space: nowrap;
+
+    span {
+      text-decoration: underline;
+      text-decoration-thickness: 1.5px;
+      text-underline-offset: 4px;
+    }
+
+    &:hover span {
+      text-decoration-thickness: 2.5px;
+    }
+  }
+
+  [data-state='alarm'] {
+    color: var(--alarm);
+  }
+
+  [data-state='outsideLimits'] {
+    color: var(--warn);
   }
 }
 
-.calm {
-  gap: 6px;
+.updated {
+  white-space: nowrap;
+}
+
+.board {
+  --unit: none;
+
+  margin-inline: calc(-1 * var(--side));
+  overflow-x: clip;
+}
+
+.labels {
+  position: relative;
   color: var(--ink-2);
+  font-size: 0.8125rem;
+}
+
+.allowed {
+  color: var(--ink);
   font-weight: 600;
 }
 
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 32px;
-  padding: 0 12px 0 9px;
-  border: 1.5px solid var(--alarm);
-  border-radius: 999px;
-  background: var(--alarm-bg);
-  color: var(--alarm);
-  font-size: 0.875rem;
-  text-decoration: none;
-
-  &[data-state='outsideLimits'] {
-    border-color: var(--warn);
-    background: var(--warn-bg);
-    color: var(--warn);
-  }
-
-  &[data-state='noData'] {
-    border: 1.5px dashed var(--ink-2);
-    background: var(--label);
-    color: var(--ink);
-  }
-
-  &:hover {
-    text-decoration: underline;
-  }
-}
-
 .rooms {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  gap: 12px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+li {
+  position: relative;
+}
+
+li::before,
+.labels::before {
+  position: absolute;
+  box-sizing: border-box;
+  border: 0 solid var(--edge);
+  background: var(--band);
+}
+
+li::before {
+  content: '';
+}
+
 .rooms a,
 .placeholder {
+  position: relative;
   box-sizing: border-box;
-  height: 100%;
-  padding: 12px 16px 10px;
-  border: 1.5px solid var(--rule);
-  border-radius: 12px;
-  background: var(--label);
 }
 
 .rooms a {
   display: grid;
-  grid-template:
-    'name badge' auto
-    'temperature temperature' auto
-    'mark mark' auto
-    'last last' auto / 1fr auto;
-  align-content: start;
-  align-items: center;
-  gap: 6px 8px;
   color: inherit;
   font-weight: 400;
   text-decoration: none;
-  transition: border-color 120ms ease-out;
 
   &[data-state='alarm'] {
-    border-color: var(--alarm);
-    background: var(--alarm-bg);
+    background-color: var(--alarm-tint);
+
+    app-temperature {
+      color: var(--alarm);
+    }
   }
 
   &[data-state='outsideLimits'] {
-    border-color: var(--warn);
-    background: var(--warn-bg);
+    background-color: var(--warn-tint);
+
+    app-temperature {
+      color: var(--warn);
+    }
   }
 
+  // The number is old, so it stands back.
   &[data-state='noData'] {
-    border-style: dashed;
-    border-color: var(--ink-2);
-
-    // The number is old, so it stands back.
     app-temperature {
       color: var(--ink-2);
+      font-weight: 500;
+    }
+
+    &:not(:focus-visible) {
+      outline: 1.5px dashed var(--ink-2);
+      outline-offset: -2px;
     }
   }
 
   &:hover {
-    border-color: var(--ink);
-
-    .name {
-      text-decoration: underline;
-      text-decoration-thickness: 1.5px;
-      text-underline-offset: 3px;
-    }
+    background-image: linear-gradient(var(--hover), var(--hover));
   }
 }
 
 .name {
   grid-area: name;
-  overflow: hidden;
+  font-stretch: 88%;
   font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-app-state-badge {
-  grid-area: badge;
 }
 
 app-temperature {
   grid-area: temperature;
 }
 
-app-limits-mark {
-  grid-area: mark;
+app-state-badge {
+  grid-area: state;
+  font-size: 0.8125rem;
 }
 
 .last {
   grid-area: last;
-}
-
-.empty {
-  padding: 20px;
   color: var(--ink-2);
+  font-size: 0.8125rem;
 }
 
-.placeholder {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  height: 150px;
-
-  .skeleton {
-    height: 16px;
+@media (max-width: 1099.98px) {
+  .attention {
+    order: 1;
+    flex-basis: 100%;
   }
 
-  .skeleton:nth-child(1) {
-    width: 55%;
+  .board {
+    --start: 33vw;
+    --cold-size: 50px;
+    --band-size: 18.5vw;
+    --warm-size: 10vw;
+    --row: 56px;
   }
 
-  .skeleton:nth-child(2) {
-    width: 40%;
-    height: 36px;
-  }
-}
+  .labels {
+    height: 22px;
+    line-height: 22px;
 
-// On a phone the rooms are the rows of one list: name and temperature, state and mark.
-@media (max-width: 700px) {
-  .rooms {
-    display: block;
-    overflow: hidden;
-    border: 1px solid var(--rule);
-    border-radius: 12px;
-    background: var(--label);
+    span {
+      position: absolute;
+    }
+
+    .warm {
+      left: calc(var(--start) + var(--band-size) + 7px);
+    }
+
+    .allowed {
+      left: var(--start);
+      width: var(--band-size);
+      text-align: center;
+    }
+
+    .cold {
+      right: calc(100% - var(--start) + 7px);
+    }
+
+    .now,
+    .read {
+      display: none;
+    }
   }
 
-  .rooms li + li,
-  .placeholder + .placeholder {
-    border-top: 1px solid var(--rule);
+  li::before {
+    inset-block: 0;
+    left: var(--start);
+    width: var(--band-size);
+    border-inline-width: 2px;
   }
 
   .rooms a,
   .placeholder {
-    padding: 7px 14px;
-    border: 0;
-    border-radius: 0;
+    height: var(--row);
+    padding: 0 var(--side);
+    // Two tinted rows do not touch.
+    border-block: 1px solid transparent;
+    background-clip: padding-box;
   }
 
   .rooms a {
     grid-template:
-      'name temperature' auto
-      'badge mark' auto / 1fr auto;
-    gap: 1px 12px;
+      'name last temperature' auto
+      'state last range' auto / auto 1fr 76px;
+    align-content: center;
+    align-items: center;
+    column-gap: 20px;
 
     &:focus-visible {
       outline-offset: -3px;
     }
   }
 
-  app-state-badge {
-    font-size: 0.8125rem;
+  .name {
+    font-size: 0.9375rem;
+    line-height: 20px;
+    white-space: nowrap;
   }
 
   app-temperature {
-    justify-self: end;
-    font-size: 1.5rem;
+    font-size: 1.4375rem;
+    line-height: 26px;
+    text-align: right;
+
+    // Without a range the number has the whole row.
+    &:not(:has(~ .range)) {
+      grid-row: 1 / -1;
+    }
   }
 
-  app-limits-mark {
-    justify-self: end;
-    width: 92px;
+  .range {
+    grid-area: range;
+    font-size: 0.8125rem;
+    font-stretch: 80%;
+    line-height: 17px;
+    text-align: right;
+    white-space: nowrap;
   }
 
   .last {
+    justify-self: end;
+  }
+
+  .placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+// On a phone all twelve rooms fit without scrolling.
+@media (max-width: 700px) {
+  :host {
+    gap: 6px;
+    padding-bottom: 0;
+  }
+
+  h1 {
+    font-size: 1.1875rem;
+  }
+
+  .updated {
+    flex-basis: 100%;
+    font-size: 0.8125rem;
+  }
+
+  .board {
+    --start: 186px;
+    --cold-size: 34px;
+    --band-size: 44px;
+    --warm-size: 40px;
+    --row: 51px;
+  }
+
+  .attention,
+  .allowed,
+  .last {
+    display: none;
+  }
+}
+
+@media (min-width: 1100px) {
+  .attention {
+    flex: 1 1 0;
+  }
+
+  .board {
+    // Everything but the two outer areas takes 506 px. They share the rest of the window.
+    --free: calc(100vh - 506px);
+    --warm-size: clamp(84px, var(--free) * 0.65, 172px);
+    --band-size: 140px;
+    --cold-size: clamp(46px, var(--free) * 0.35, 92px);
+
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr);
+    padding-inline: var(--side);
+  }
+
+  .labels,
+  .rooms a,
+  .placeholder {
+    display: grid;
+    grid-template:
+      'name' 60px
+      'warm' var(--warm-size)
+      'band' var(--band-size)
+      'cold' var(--cold-size)
+      'temperature' 44px
+      'state' 46px
+      'last' 28px / minmax(0, 1fr);
+  }
+
+  .labels {
+    align-items: center;
+    line-height: 1.2;
+
+    .warm {
+      grid-area: warm;
+    }
+
+    .allowed {
+      grid-area: band;
+      z-index: 1;
+    }
+
+    .cold {
+      grid-area: cold;
+    }
+
+    .now {
+      grid-area: temperature;
+    }
+
+    .read {
+      grid-area: last;
+    }
+  }
+
+  .rooms {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    row-gap: 24px;
+  }
+
+  li::before,
+  .labels::before {
+    content: '';
+    inset: calc(60px + var(--warm-size)) 0 auto;
+    height: var(--band-size);
+    border-block-width: 2px;
+  }
+
+  // The band runs from one edge of the window to the other.
+  .labels::before {
+    left: calc(-1 * var(--side));
+  }
+
+  li:nth-child(12n)::before,
+  li:last-child::before {
+    right: -100vw;
+  }
+
+  .rooms a,
+  .placeholder {
+    justify-items: center;
+    margin-inline: 2px;
+    padding-bottom: 10px;
+    border-radius: 14px;
+    text-align: center;
+  }
+
+  .name {
+    padding-top: 9px;
+    font-size: 0.875rem;
+    line-height: 1.15;
+  }
+
+  .room-number {
+    display: block;
+    margin: 0 0 2px;
+  }
+
+  app-room-mark {
+    grid-area: warm / 1 / cold;
+    justify-self: stretch;
+  }
+
+  app-temperature {
+    align-self: center;
+    font-size: 1.875rem;
+    font-stretch: 82%;
+    line-height: 44px;
+  }
+
+  app-state-badge {
+    flex-direction: column;
+    align-self: start;
+    gap: 3px;
+    font-stretch: 88%;
+  }
+
+  .last {
+    align-self: center;
+    font-stretch: 88%;
+    line-height: 1.15;
+  }
+
+  .range,
+  .key {
     display: none;
   }
 
   .placeholder {
-    height: 58px;
+    align-items: center;
 
-    .skeleton:nth-child(2) {
-      display: none;
-    }
-
-    .skeleton:nth-child(3) {
-      width: 30%;
+    .skeleton + .skeleton {
+      grid-area: temperature;
     }
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .rooms a {
-    transition: none;
-  }
+.placeholder .skeleton {
+  width: 60px;
+  height: 18px;
 }

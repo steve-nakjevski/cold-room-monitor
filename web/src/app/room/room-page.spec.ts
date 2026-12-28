@@ -120,6 +120,58 @@ describe('RoomPage', () => {
     });
   });
 
+  describe('how far outside the limits', () => {
+    function outside(): string | null {
+      const sentence = page.querySelector('.how-far');
+      return sentence && words(sentence);
+    }
+
+    it.each([
+      [6.8, '3.8 °C above the highest allowed'],
+      [3.1, '0.1 °C above the highest allowed'],
+      [-1.4, '0.4 °C below the lowest allowed'],
+    ])('says it in words at %d', async (currentTemperature, sentence) => {
+      backend.roomList = [{ ...fish, currentTemperature, state: 'outsideLimits' }];
+
+      await open();
+
+      expect(outside()).toBe(sentence);
+    });
+
+    it.each([3, 1.2, -1])('says nothing at %d, on or between the limits', async (value) => {
+      backend.roomList = [{ ...fish, currentTemperature: value, state: 'normal' }];
+
+      await open();
+
+      expect(outside()).toBeNull();
+    });
+
+    it('says nothing about an old temperature', async () => {
+      backend.roomList = [{ ...fish, state: 'noData' }];
+
+      await open();
+
+      expect(outside()).toBeNull();
+    });
+  });
+
+  describe('the mark in the chart', () => {
+    it.each([
+      ['alarm', 6.8, 'alarm'],
+      ['outsideLimits', 6.8, 'outsideLimits'],
+      ['outsideLimits', -1.4, 'belowLimits'],
+      ['normal', 1.2, undefined],
+      ['noData', 6.8, undefined],
+    ] as const)('for a room that is %s at %d', async (state, currentTemperature, icon) => {
+      backend.roomList = [{ ...fish, state, currentTemperature }];
+
+      await open();
+
+      const mark = page.querySelector('app-temperature-chart app-icon');
+      expect(mark?.getAttribute('data-icon')).toBe(icon);
+    });
+  });
+
   describe('the alarm', () => {
     it('says since when the room is too warm, and links to the alarms', async () => {
       await open();

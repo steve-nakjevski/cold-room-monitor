@@ -7,18 +7,18 @@ import { Icon } from './icon';
   selector: 'app-load-problem',
   imports: [Icon, MatButton],
   template: `
-    <div class="card" role="alert">
+    <div role="alert">
       <p><app-icon name="noData" /><ng-content /></p>
       <button matButton="outlined" type="button" (click)="again.emit()">Try again</button>
     </div>
   `,
   styles: `
-    .card {
+    div {
       display: flex;
       flex-direction: column;
       align-items: flex-start;
-      gap: 12px;
-      padding: 20px;
+      gap: 14px;
+      padding: 12px 0;
     }
 
     p {

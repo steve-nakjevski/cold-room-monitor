@@ -84,7 +84,7 @@ describe('OverviewPage', () => {
     return cells().find((link) => words(link).includes(name));
   }
 
-  function chips(): HTMLAnchorElement[] {
+  function links(): HTMLAnchorElement[] {
     return Array.from(page.querySelectorAll<HTMLAnchorElement>('.attention a'));
   }
 
@@ -157,40 +157,46 @@ describe('OverviewPage', () => {
     expect(words(cell('Dairy'))).toContain('Last reading 25 Dec 09:05');
   });
 
-  it('draws the limits of each room, with the numbers', async () => {
+  it('marks each room on the band, with its limits', async () => {
     await open();
 
-    const mark = cell('Fish')?.querySelector('app-limits-mark');
-    expect(mark?.classList).not.toContain('small');
-    expect(words(mark)).toBe('\u22121.03.0');
+    const mark = cell('Fish')?.querySelector('app-room-mark');
+    expect(mark?.getAttribute('data-side')).toBe('warm');
+    expect(mark?.querySelector('app-icon')?.getAttribute('data-icon')).toBe('alarm');
+    const limits = [...(mark?.querySelectorAll('.limit') ?? [])].map((limit) => limit.textContent);
+    expect(limits).toEqual(['3.0', '\u22121.0']);
   });
 
-  it('draws the small mark without the numbers on a phone', async () => {
-    vi.stubGlobal('matchMedia', (query: string) => ({
-      matches: query === '(max-width: 700px)',
-      media: query,
-      addListener: () => undefined,
-      removeListener: () => undefined,
-    }));
+  it('writes the allowed range next to the temperature only in a room outside its limits', async () => {
+    await open();
+
+    const ranges = cells().map((link) => link.querySelector('.range')?.textContent.trim());
+    expect(ranges).toEqual([undefined, '\u22121.0 to 3.0', '5.0 to 9.0', undefined]);
+  });
+
+  it('points the arrow down everywhere for a room that is too cold', async () => {
+    backend.roomList = [dairy, { ...fruit, currentTemperature: 4.6 }];
 
     await open();
 
-    const mark = cell('Fish')?.querySelector('app-limits-mark');
-    expect(mark?.classList).toContain('small');
-    expect(words(mark)).toBe('');
+    const icons = Array.from(page.querySelectorAll('[data-icon="belowLimits"]'));
+    expect(
+      icons.map((icon) => icon.parentElement?.closest('app-state-badge, .disc, .attention')),
+    ).toEqual([
+      page.querySelector('.attention'),
+      cell('Fruit')?.querySelector('.disc'),
+      cell('Fruit')?.querySelector('app-state-badge'),
+    ]);
+    expect(page.querySelector('[data-icon="outsideLimits"]')).toBeNull();
   });
 
-  describe('the line on top', () => {
+  describe('the heading', () => {
     it('counts the rooms that need attention and links to them, alarms first', async () => {
       await open();
 
-      expect(words(page.querySelector('.attention b'))).toBe('3 of 4 rooms need attention');
-      expect(chips().map((chip) => words(chip))).toEqual([
-        '4 Fish',
-        '9 Frozen vegetables',
-        '6 Fruit',
-      ]);
-      expect(chips().map((chip) => chip.getAttribute('href'))).toEqual([
+      expect(words(page.querySelector('h1'))).toBe('3 of 4 rooms need attention');
+      expect(links().map((link) => words(link))).toEqual(['Fish', 'Frozen vegetables', 'Fruit']);
+      expect(links().map((link) => link.getAttribute('href'))).toEqual([
         '/rooms/4',
         '/rooms/9',
         '/rooms/6',
@@ -200,13 +206,13 @@ describe('OverviewPage', () => {
     it('names the state of each of them for a screen reader', async () => {
       await open();
 
-      expect(chips().map((chip) => chip.getAttribute('aria-label'))).toEqual([
+      expect(links().map((link) => link.getAttribute('aria-label'))).toEqual([
         'Room 4, Fish, Alarm',
         'Room 9, Frozen vegetables, No data',
         'Room 6, Fruit, Outside limits',
       ]);
       expect(
-        chips().map((chip) => chip.querySelector('app-icon')?.getAttribute('data-icon')),
+        links().map((link) => link.querySelector('app-icon')?.getAttribute('data-icon')),
       ).toEqual(['alarm', 'noData', 'outsideLimits']);
     });
 
@@ -215,7 +221,7 @@ describe('OverviewPage', () => {
 
       await open();
 
-      expect(words(page.querySelector('.attention b'))).toBe('1 of 2 rooms needs attention');
+      expect(words(page.querySelector('h1'))).toBe('1 of 2 rooms needs attention');
     });
 
     it('says that all rooms are normal when they are', async () => {
@@ -223,14 +229,14 @@ describe('OverviewPage', () => {
 
       await open();
 
-      expect(words(page.querySelector('.attention'))).toBe('All 2 rooms are normal.');
+      expect(words(page.querySelector('h1'))).toBe('All 2 rooms are normal.');
+      expect(page.querySelector('.attention')).toBeNull();
     });
 
     it('shows when the list was loaded', async () => {
       await open();
 
-      expect(words(page.querySelector('h1'))).toBe('Rooms');
-      expect(words(page.querySelector('.title-row p'))).toBe('Updated 14:32:10');
+      expect(words(page.querySelector('.updated'))).toBe('Updated 14:32:10');
     });
   });
 
@@ -243,6 +249,7 @@ describe('OverviewPage', () => {
 
       expect(page.querySelector('[aria-busy="true"]')).not.toBeNull();
       expect(words(page.querySelector('.visually-hidden'))).toBe('Loading the rooms');
+      expect(words(page.querySelector('h1'))).toBe('Rooms');
       expect(cells()).toHaveLength(0);
 
       backend.release();
@@ -258,7 +265,7 @@ describe('OverviewPage', () => {
       await open();
 
       expect(words(page)).toContain('No rooms yet.');
-      expect(page.querySelector('.attention')).toBeNull();
+      expect(words(page.querySelector('h1'))).toBe('Rooms');
     });
 
     it('says so when the server did not answer, and loads on "Try again"', async () => {
@@ -266,6 +273,7 @@ describe('OverviewPage', () => {
       await open();
 
       expect(words(page.querySelector('[role="alert"]'))).toContain('Could not load the rooms.');
+      expect(words(page.querySelector('h1'))).toBe('Rooms');
       expect(cells()).toHaveLength(0);
 
       backend.failure = null;
@@ -300,7 +308,7 @@ describe('OverviewPage', () => {
 
       expect(words(cell('Fish'))).toContain('2.9°C');
       expect(words(cell('Fish')?.querySelector('app-state-badge'))).toBe('Normal');
-      expect(words(page.querySelector('.title-row p'))).toBe('Updated 14:32:20');
+      expect(words(page.querySelector('.updated'))).toBe('Updated 14:32:20');
     });
 
     it('keeps the rooms on the screen while it loads them again', async () => {

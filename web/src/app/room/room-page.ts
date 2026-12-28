@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, resource } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Alarm } from '../data/alarm.model';
@@ -8,9 +9,8 @@ import { Reading } from '../data/reading.model';
 import { Room } from '../data/room.model';
 import { temperature, timeOrDay, timeWithSeconds } from '../shared/format';
 import { Icon } from '../shared/icon';
-import { LimitsMark } from '../shared/limits-mark';
 import { LoadProblem } from '../shared/load-problem';
-import { StateBadge } from '../shared/state-badge';
+import { StateBadge, stateIcon } from '../shared/state-badge';
 import { Temperature } from '../shared/temperature';
 import { TemperatureChart } from './temperature-chart';
 
@@ -19,7 +19,15 @@ const day = 24 * 60 * 60 * 1000;
 /** One room: how it is now and how the last 24 hours went. */
 @Component({
   selector: 'app-room-page',
-  imports: [Icon, LimitsMark, LoadProblem, RouterLink, StateBadge, Temperature, TemperatureChart],
+  imports: [
+    Icon,
+    LoadProblem,
+    NgTemplateOutlet,
+    RouterLink,
+    StateBadge,
+    Temperature,
+    TemperatureChart,
+  ],
   templateUrl: './room-page.html',
   styleUrl: './room-page.scss',
   host: { class: 'page' },
@@ -54,11 +62,18 @@ export class RoomPage {
     const { room, ongoing, at } = this.loaded.value();
     return (
       room && {
+        howFar: howFar(room),
         allowed: `${temperature(room.lowestAllowed)} to ${temperature(room.highestAllowed)} °C`,
         lastReading: room.latestReadingAt && timeOrDay(room.latestReadingAt, at, timeWithSeconds),
         alarms: ongoing.map((alarm) => ({ id: alarm.id, text: inWords(alarm, room, at) })),
       }
     );
+  });
+
+  protected readonly mark = computed(() => {
+    const room = this.room();
+    const outside = room?.state === 'alarm' || room?.state === 'outsideLimits';
+    return outside ? stateIcon(room) : null;
   });
 
   private readonly fresh = reloading(this.loaded, this.chart);
@@ -92,6 +107,20 @@ export class RoomPage {
     }
     return { readings, at };
   }
+}
+
+function howFar(room: Room): string | null {
+  const { state, currentTemperature: now, lowestAllowed, highestAllowed } = room;
+  // An old temperature says nothing about now.
+  if (state === 'noData' || now === null) {
+    return null;
+  }
+  if (now > highestAllowed) {
+    return `${temperature(now - highestAllowed)} °C above the highest allowed`;
+  }
+  return now < lowestAllowed
+    ? `${temperature(lowestAllowed - now)} °C below the lowest allowed`
+    : null;
 }
 
 function inWords(alarm: Alarm, room: Room, now: Date): string {

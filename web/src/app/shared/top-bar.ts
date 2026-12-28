@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 
-/** The printed strip on top of every screen. What stands next to the name is up to the screen. */
+/** The line on top of every screen. What stands next to the name is up to the screen. */
 @Component({
   selector: 'app-top-bar',
   template: `
@@ -14,25 +14,24 @@ import { Component } from '@angular/core';
       display: flex;
       align-items: center;
       gap: 32px;
-      min-height: 56px;
-      padding: 0 24px;
-      border-bottom: 3px solid var(--kraft);
-      background: var(--shell);
-      color: var(--on-shell);
+      height: 64px;
+      padding: 0 var(--side);
     }
 
     .brand {
-      font-size: 1.25rem;
-      font-weight: 800;
-      font-stretch: 72%;
-      letter-spacing: 0.03em;
-      text-transform: uppercase;
+      font-size: 1.0625rem;
+      font-weight: 700;
+      font-stretch: 112%;
       white-space: nowrap;
     }
 
     @media (max-width: 700px) {
       header {
-        padding: 0 16px;
+        height: 52px;
+      }
+
+      .brand {
+        font-size: 1rem;
       }
     }
   `,

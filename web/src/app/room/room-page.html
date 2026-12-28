@@ -1,28 +1,24 @@
-<a class="back" routerLink="/"><app-icon name="back" [size]="18" />Rooms</a>
-
-@if (room(); as room) {
-  <div class="title-row">
+<div class="head">
+  <a class="back" routerLink="/"><app-icon name="back" [size]="18" />Rooms</a>
+  @if (room(); as room) {
     <h1>
       <span class="room-number">{{ room.id }}</span> {{ room.name }}
     </h1>
-    <app-state-badge [state]="room.state" />
-  </div>
-} @else {
-  <h1>Room {{ number }}</h1>
-}
+    <app-state-badge [room]="room" />
+  } @else {
+    <h1>Room {{ number }}</h1>
+  }
+</div>
 
 @if (room(); as room) {
   <div class="columns">
-    <section class="card facts" [attr.data-state]="room.state" aria-labelledby="now">
-      <h2 id="now">Now</h2>
+    <section class="facts" [attr.data-state]="room.state" aria-labelledby="now">
+      <h2 id="now" class="visually-hidden">Now</h2>
       <app-temperature [value]="room.currentTemperature" />
-      <app-limits-mark
-        [lowest]="room.lowestAllowed"
-        [highest]="room.highestAllowed"
-        [temperature]="room.currentTemperature"
-        [state]="room.state"
-      />
       @if (facts(); as facts) {
+        @if (facts.howFar) {
+          <p class="how-far">{{ facts.howFar }}</p>
+        }
         <dl>
           <dt>Allowed</dt>
           <dd>{{ facts.allowed }}</dd>
@@ -44,40 +40,46 @@
     </section>
 
     @if (chart.hasValue()) {
-      <section class="card history" aria-labelledby="history">
+      <section class="history" aria-labelledby="history">
         <h2 id="history">Last 24 hours</h2>
         <app-temperature-chart
           [readings]="chart.value().readings"
           [lowestAllowed]="room.lowestAllowed"
           [highestAllowed]="room.highestAllowed"
           [until]="chart.value().at"
+          [mark]="mark()"
         />
       </section>
     } @else if (chart.error()) {
-      <app-load-problem (again)="loadAgain()">Could not load the readings.</app-load-problem>
+      <app-load-problem class="problem" (again)="loadAgain()"
+        >Could not load the readings.</app-load-problem
+      >
     } @else {
-      <div class="card history" aria-busy="true">
+      <div class="history" aria-busy="true">
         <span class="visually-hidden">Loading the readings</span>
-        <span class="skeleton title"></span>
-        <span class="skeleton plot"></span>
+        <ng-container [ngTemplateOutlet]="emptyChart" />
       </div>
     }
   </div>
 } @else if (loaded.hasValue()) {
-  <p class="card empty">There is no room with this number.</p>
+  <p class="second">There is no room with this number.</p>
 } @else if (loaded.error()) {
   <app-load-problem (again)="loadAgain()">Could not load the room.</app-load-problem>
 } @else {
   <div class="columns" aria-busy="true">
     <span class="visually-hidden">Loading the room</span>
-    <div class="card facts">
-      <span class="skeleton title"></span>
+    <div class="facts">
       <span class="skeleton number"></span>
-      <span class="skeleton title"></span>
+      <span class="skeleton words"></span>
+      <span class="skeleton words"></span>
     </div>
-    <div class="card history">
-      <span class="skeleton title"></span>
-      <span class="skeleton plot"></span>
+    <div class="history">
+      <ng-container [ngTemplateOutlet]="emptyChart" />
     </div>
   </div>
 }
+
+<ng-template #emptyChart>
+  <span class="skeleton title"></span>
+  <span class="empty-chart"></span>
+</ng-template>

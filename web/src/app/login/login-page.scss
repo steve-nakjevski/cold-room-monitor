@@ -1,23 +1,38 @@
+@use '@angular/material' as mat;
+
 :host {
-  display: grid;
-  grid-template-rows: auto 1fr;
-  min-height: 100dvh;
+  display: block;
 }
 
 main {
+  // The red of the other screens is too dark on the band in dark mode.
+  --alarm: light-dark(oklch(0.485 0.19 26), oklch(0.81 0.12 25));
+
+  @include mat.form-field-overrides(
+    (
+      error-text-color: var(--alarm),
+    )
+  );
+
   display: grid;
-  place-items: center;
-  padding: 16px;
+  justify-items: center;
+  margin-top: 116px;
+  padding: 44px var(--side) 48px;
+  border-block: 2px solid var(--edge);
+  background: var(--band);
+
+  @media (max-width: 700px) {
+    margin-top: 60px;
+    padding-block: 32px 36px;
+  }
 }
 
 form {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  box-sizing: border-box;
   width: 100%;
   max-width: 380px;
-  padding: 28px;
 }
 
 .field {
@@ -27,7 +42,7 @@ form {
 }
 
 label {
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   font-weight: 600;
 }
 
@@ -37,4 +52,10 @@ label {
   color: var(--alarm);
   font-size: 0.875rem;
   font-weight: 600;
+}
+
+button {
+  height: 48px;
+  margin-top: 8px;
+  font-size: 1rem;
 }

@@ -63,6 +63,31 @@ describe('TemperatureChart', () => {
     expect(number(band, 'height')).toBeGreaterThan(0);
   });
 
+  it('draws the band from edge to edge, wider than the plot', async () => {
+    await draw(morning);
+
+    const band = chart.querySelector('.band');
+    expect(number(band, 'x')).toBe(0);
+    expect(number(band, 'width')).toBe(856);
+  });
+
+  it('puts the mark at the newest reading', async () => {
+    await draw(morning);
+    expect(chart.querySelector('.mark')).toBeNull();
+
+    fixture.componentRef.setInput('mark', 'alarm');
+    await fixture.whenStable();
+
+    const mark = chart.querySelector<HTMLElement>('.mark');
+    const [two, four, six, eight] = Array.from(chart.querySelectorAll('.grid'))
+      .slice(2)
+      .map((line) => number(line, 'y1'));
+    const edge = number(chart.querySelector('.grid'), 'x2');
+    expect(two).toBeGreaterThan(four);
+    expect(parseFloat(mark?.style.top ?? '')).toBeCloseTo(six + (eight - six) * 0.4);
+    expect(parseFloat(mark?.style.left ?? '')).toBeCloseTo(edge, 0);
+  });
+
   it('writes the temperatures and the hours on the axes', async () => {
     await draw(morning);
 
@@ -77,6 +102,12 @@ describe('TemperatureChart', () => {
       '09:00',
       '12:00',
     ]);
+  });
+
+  it('leaves out a temperature that the line of a limit would cross', async () => {
+    await draw([reading(14, 30, 1.2), reading(14, 32, -1.4)]);
+
+    expect(texts('.temperature-tick')).toEqual(['\u22122', '0', '1', '2', '4']);
   });
 
   it('writes fewer hours when it is narrow', async () => {

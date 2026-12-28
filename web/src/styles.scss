@@ -1,46 +1,55 @@
 @use '@angular/material' as mat;
 
-// The look of a printed carton: pale board, white label, one blue printing ink.
 // Every colour is a pair, for daylight and for a dim hall. The system setting picks.
 :root {
   color-scheme: light dark;
 
-  --board: light-dark(oklch(0.925 0.028 78), oklch(0.19 0.012 70));
-  --label: light-dark(oklch(0.992 0.004 85), oklch(0.245 0.014 70));
-  --ink: light-dark(oklch(0.22 0.035 262), oklch(0.94 0.018 82));
-  --ink-2: light-dark(oklch(0.43 0.035 262), oklch(0.78 0.025 80));
-  --rule: light-dark(oklch(0.84 0.03 78), oklch(0.36 0.02 70));
-  --print: light-dark(oklch(0.4 0.15 262), oklch(0.8 0.1 258));
-  --on-print: light-dark(oklch(0.985 0.008 82), oklch(0.2 0.035 262));
-  --shell: light-dark(oklch(0.4 0.15 262), oklch(0.3 0.085 262));
-  --on-shell: oklch(0.97 0.012 82);
-  --kraft: oklch(0.72 0.075 72);
-  --band: light-dark(oklch(0.4 0.15 262 / 0.12), oklch(0.8 0.1 258 / 0.16));
-  --alarm: light-dark(oklch(0.5 0.19 27), oklch(0.76 0.15 27));
-  --alarm-bg: light-dark(oklch(0.955 0.03 27), oklch(0.3 0.06 20));
-  --warn: light-dark(oklch(0.49 0.115 62), oklch(0.84 0.12 80));
-  --warn-bg: light-dark(oklch(0.955 0.045 88), oklch(0.33 0.06 80));
+  --ground: light-dark(oklch(0.972 0.011 200), oklch(0.255 0.042 208));
+  --raised: light-dark(oklch(0.94 0.02 200), oklch(0.315 0.047 206));
+  --band: light-dark(oklch(0.885 0.05 195), oklch(0.385 0.062 200));
+  --edge: light-dark(oklch(0.56 0.09 200), oklch(0.72 0.085 195));
+  --grid: light-dark(oklch(0.8 0.055 197), oklch(0.45 0.06 200));
+  --gap: light-dark(oklch(0.76 0.035 203), oklch(0.55 0.05 205));
+  --ink: light-dark(oklch(0.25 0.045 208), oklch(0.97 0.012 200));
+  --ink-2: light-dark(oklch(0.42 0.045 206), oklch(0.83 0.03 200));
+  --line: light-dark(oklch(0.87 0.022 202), oklch(0.38 0.04 205));
+  --accent: light-dark(oklch(0.41 0.078 205), oklch(0.89 0.065 195));
+  --on-accent: light-dark(oklch(0.985 0.008 200), oklch(0.2 0.04 208));
+  --alarm: light-dark(oklch(0.485 0.19 26), oklch(0.745 0.165 25));
+  --warn: light-dark(oklch(0.47 0.1 72), oklch(0.86 0.145 88));
+  --on-state: light-dark(oklch(0.99 0.005 200), oklch(0.2 0.04 208));
+  --alarm-tint: light-dark(oklch(0.6 0.2 26 / 0.13), oklch(0.745 0.165 25 / 0.2));
+  --warn-tint: light-dark(oklch(0.8 0.15 85 / 0.26), oklch(0.86 0.145 88 / 0.13));
+
+  --hover: light-dark(oklch(0.25 0.045 208 / 0.06), oklch(0.97 0.012 200 / 0.07));
+
+  // The space at the left and the right of every screen.
+  --side: 32px;
+
+  @media (max-width: 700px) {
+    --side: 16px;
+  }
 }
 
 html {
   @include mat.theme(
     (
       color: mat.$azure-palette,
-      typography: 'Archivo Variable',
+      typography: 'Mona Sans Variable',
       density: 0,
     )
   );
   @include mat.theme-overrides(
     (
-      primary: var(--print),
-      on-primary: var(--on-print),
-      background: var(--board),
+      primary: var(--accent),
+      on-primary: var(--on-accent),
+      background: var(--ground),
       on-background: var(--ink),
-      surface: var(--label),
+      surface: var(--ground),
       on-surface: var(--ink),
       on-surface-variant: var(--ink-2),
-      outline: var(--ink-2),
-      outline-variant: var(--rule),
+      outline: var(--edge),
+      outline-variant: var(--line),
       error: var(--alarm),
     )
   );
@@ -48,35 +57,37 @@ html {
   @include mat.button-overrides(
     (
       filled-container-height: 44px,
-      filled-horizontal-padding: 18px,
-      filled-label-text-size: 1rem,
-      filled-label-text-weight: 600,
-      outlined-container-height: 36px,
-      outlined-horizontal-padding: 16px,
-      outlined-label-text-size: 0.875rem,
-      outlined-label-text-weight: 600,
-      outlined-outline-color: var(--print),
+      filled-horizontal-padding: 22px,
+      filled-label-text-size: 0.9375rem,
+      filled-label-text-weight: 650,
+      outlined-container-height: 44px,
+      outlined-horizontal-padding: 22px,
+      outlined-label-text-size: 0.9375rem,
+      outlined-label-text-weight: 650,
+      outlined-outline-color: var(--accent),
       outlined-outline-width: 1.5px,
-      text-container-height: 36px,
-      text-horizontal-padding: 16px,
-      text-label-text-size: 0.875rem,
-      text-label-text-weight: 600,
+      text-container-height: 44px,
+      text-horizontal-padding: 14px,
+      text-label-text-size: 0.9375rem,
+      text-label-text-weight: 650,
     )
   );
   @include mat.form-field-overrides(
     (
-      container-height: 44px,
-      container-vertical-padding: 10px,
-      outlined-container-shape: 8px,
-      outlined-outline-color: var(--ink-2),
+      container-height: 50px,
+      container-vertical-padding: 13px,
+      outlined-container-shape: 12px,
+      outlined-outline-color: var(--edge),
       outlined-outline-width: 1.5px,
       outlined-hover-outline-color: var(--ink),
+      container-text-tracking: 0,
       subscript-text-size: 0.875rem,
+      subscript-text-tracking: 0,
       subscript-text-weight: 600,
     )
   );
 
-  scrollbar-color: var(--rule) var(--board);
+  scrollbar-color: var(--edge) var(--ground);
 }
 
 // Keeps a focused control clear of the bar at the bottom of a phone.
@@ -89,26 +100,52 @@ html {
 body {
   margin: 0;
   min-height: 100dvh;
-  background: var(--board);
+  background: var(--ground);
   color: var(--ink);
   font:
-    400 1rem/1.45 'Archivo Variable',
+    400 1rem/1.45 'Mona Sans Variable',
     system-ui,
     sans-serif;
-  font-variant-numeric: tabular-nums;
-  caret-color: var(--print);
-  accent-color: var(--print);
+  caret-color: var(--accent);
+  accent-color: var(--accent);
 }
 
 ::selection {
-  background: var(--print);
-  color: var(--on-print);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 :focus-visible,
 .mat-mdc-button-base:focus-visible {
-  outline: 2px solid var(--print);
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
+}
+
+.mat-mdc-form-field .mat-mdc-text-field-wrapper {
+  border-radius: 12px;
+  background: var(--ground);
+}
+
+// The underline of a tab is as wide as its word.
+.mat-mdc-tab-labels {
+  gap: 12px;
+  padding-inline: calc(var(--side) - 8px);
+
+  .mat-mdc-tab {
+    min-width: 0;
+    padding-inline: 8px;
+
+    &:focus-visible {
+      border-radius: 8px;
+      outline: 3px solid var(--accent);
+      outline-offset: -3px;
+    }
+  }
+
+  .mdc-tab-indicator {
+    left: 8px;
+    width: calc(100% - 16px);
+  }
 }
 
 // The message under a field starts where the label above the field starts.
@@ -125,29 +162,27 @@ dd {
 }
 
 h1 {
-  font-size: 1.5rem;
-  font-weight: 700;
-  font-stretch: 88%;
-  line-height: 1.2;
+  font-size: 1.875rem;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
   text-wrap: balance;
+
+  @media (max-width: 700px) {
+    font-size: 1.5rem;
+  }
 }
 
 h2 {
-  font-size: 1rem;
-  font-weight: 700;
+  font-size: 1.125rem;
+  font-weight: 650;
 }
 
 a {
-  color: var(--print);
+  color: var(--accent);
   font-weight: 600;
   text-decoration-thickness: 1.5px;
   text-underline-offset: 3px;
-}
-
-.card {
-  background: var(--label);
-  border: 1px solid var(--rule);
-  border-radius: 12px;
 }
 
 // Every screen behind the login lays out the same way.
@@ -155,29 +190,25 @@ a {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  max-width: 1320px;
-  margin-inline: auto;
-  padding: 20px 24px;
+  padding: 18px var(--side);
 
   .title-row {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 4px 16px;
+    justify-content: space-between;
+    gap: 4px 22px;
   }
 
   @media (max-width: 700px) {
     gap: 10px;
-    padding: 14px 16px;
+    padding-top: 4px;
   }
 }
 
-// Room numbers and temperatures use the heavy, narrow cut of the font.
 .room-number {
-  margin-right: 0.2em;
-  font-size: 1.15em;
-  font-weight: 800;
-  font-stretch: 68%;
+  margin-right: 0.15em;
+  color: var(--ink-2);
 }
 
 .second {
@@ -188,7 +219,7 @@ a {
 .skeleton {
   display: block;
   border-radius: 6px;
-  background: var(--rule);
+  background: var(--line);
 }
 
 .visually-hidden {

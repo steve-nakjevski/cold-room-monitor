@@ -3,6 +3,7 @@ import { Component, input } from '@angular/core';
 export type IconName =
   | 'normal'
   | 'outsideLimits'
+  | 'belowLimits'
   | 'alarm'
   | 'noData'
   | 'connectionLost'
@@ -33,6 +34,10 @@ export type IconName =
         @case ('outsideLimits') {
           <path d="M3 13.5h14" />
           <path d="M10 17V3.5M6 7.5l4-4 4 4" />
+        }
+        @case ('belowLimits') {
+          <path d="M3 6.5h14" />
+          <path d="M10 3v13.5M6 12.5l4 4 4-4" />
         }
         @case ('alarm') {
           <path d="M5 14V9.2a5 5 0 0110 0V14l1.5 1.6h-13z" />

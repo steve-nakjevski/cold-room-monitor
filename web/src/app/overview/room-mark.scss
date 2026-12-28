@@ -1,0 +1,161 @@
+// The overview sets --warm-size, --band-size and --cold-size, the lengths of the three areas.
+// From 1100 px they stand on top of each other, below that they lie side by side.
+:host {
+  // Half a mark, so that no mark leaves its area, however far outside its limits a room is.
+  --half: 14px;
+  --length: calc(var(--warm-size) + var(--band-size) + var(--cold-size));
+  --value: calc(var(--cold-size) + var(--band-size) * var(--at));
+  --place: clamp(var(--half), var(--value), calc(var(--length) - var(--half)));
+  --color: var(--ink);
+
+  position: absolute;
+  inset-block: 0;
+  left: calc(var(--start) - var(--cold-size));
+  width: var(--length);
+}
+
+:host([data-state='alarm']) {
+  --color: var(--alarm);
+}
+
+:host([data-state='outsideLimits']) {
+  --color: var(--warn);
+}
+
+.mark,
+.line {
+  position: absolute;
+  transition: 300ms ease-out;
+  transition-property: top, left, width, height;
+}
+
+.mark {
+  top: 50%;
+  left: var(--place);
+  transform: translate(-50%, -50%);
+}
+
+.dot {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.disc {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--color);
+  color: var(--on-state);
+
+  app-icon {
+    transform: scale(0.72);
+  }
+}
+
+:host([data-state='noData']) .disc {
+  background: var(--band);
+  color: var(--ink);
+}
+
+.line {
+  top: calc(50% - 1.5px);
+  left: calc(var(--cold-size) + var(--band-size));
+  width: max(0px, calc(var(--place) - var(--cold-size) - var(--band-size)));
+  height: 3px;
+  background: var(--color);
+}
+
+:host([data-side='cold']) .line {
+  left: var(--place);
+  width: calc(var(--cold-size) - var(--place));
+}
+
+.limit {
+  display: none;
+}
+
+@media (min-width: 1100px) {
+  :host {
+    --half: 23px;
+    --value: calc(var(--warm-size) + var(--band-size) * (1 - var(--at)));
+
+    position: relative;
+    inset: auto;
+    display: block;
+    width: auto;
+    height: var(--length);
+  }
+
+  // A mark just outside the band keeps clear of the numbers in it.
+  :host([data-side='warm']) {
+    --value: min(var(--warm-size) - 16px, var(--warm-size) + var(--band-size) * (1 - var(--at)));
+  }
+
+  :host([data-side='cold']) {
+    --value: max(
+      var(--warm-size) + var(--band-size) + 16px,
+      var(--warm-size) + var(--band-size) * (1 - var(--at))
+    );
+  }
+
+  .mark {
+    top: var(--place);
+    left: 50%;
+  }
+
+  .dot {
+    width: 16px;
+    height: 16px;
+  }
+
+  .disc {
+    width: 42px;
+    height: 42px;
+
+    app-icon {
+      transform: none;
+    }
+  }
+
+  .line,
+  :host([data-side='cold']) .line {
+    top: var(--place);
+    left: calc(50% - 2px);
+    width: 4px;
+    height: calc(var(--warm-size) - var(--place));
+  }
+
+  :host([data-side='cold']) .line {
+    top: calc(var(--warm-size) + var(--band-size));
+    height: calc(var(--place) - var(--warm-size) - var(--band-size));
+  }
+
+  .limit {
+    position: absolute;
+    left: 7px;
+    display: block;
+    font-size: 0.8125rem;
+    font-stretch: 80%;
+    line-height: 18px;
+  }
+
+  .highest {
+    top: calc(var(--warm-size) + 5px);
+  }
+
+  .lowest {
+    top: calc(var(--warm-size) + var(--band-size) - 23px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mark,
+  .line {
+    transition: none;
+  }
+}
