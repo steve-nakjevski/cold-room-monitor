@@ -230,10 +230,10 @@ SameSite Strict.
   database would need the version number I rejected.
 - **A wrong email is answered faster than a wrong password.** Somebody who measures the time
   can still learn which emails exist.
-- **A live connection stays open after logout**, until the page closes it. The web app has to
-  do that in phase 4.
+- **A live connection stays open after logout**, until the page closes it. Done in phase 4, see
+  [0004](0004-web-app.md), decision 3.
 - **A restart can log everybody out.** The keys that protect the cookies are kept where
-  ASP.NET Core puts them by default. In a container that place is empty after a restart. Phase
-  5 puts them on a volume.
+  ASP.NET Core puts them by default. In a container that place is empty after a restart. Done in
+  phase 5, see [0005](0005-demo-and-finish.md), decision 6.
 - **Rooms and users can only be created by seeding.** The spec has no page for it.
 - **Readings are never deleted.** 12 rooms make about 100,000 rows a day.
