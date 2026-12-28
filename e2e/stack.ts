@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 
 // A stack of its own, next to the one for development: other ports, other data.
 export const project = 'coldroom-e2e';
-export const ports = { broker: 1884, database: 5434, server: 5081, web: 4201 };
+export const ports = { broker: 1884, database: 5434, server: 5081, web: 4201, demo: 4202 };
 
 const compose = ['compose', '-p', project, '-f', '../compose.yaml'];
 

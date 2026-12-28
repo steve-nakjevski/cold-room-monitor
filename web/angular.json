@@ -53,6 +53,11 @@
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true
+            },
+            "demo": {
+              "browser": "src/demo/main.ts",
+              "baseHref": "/cold-room-monitor/",
+              "outputPath": "dist/demo"
             }
           },
           "defaultConfiguration": "production"
@@ -65,6 +70,9 @@
             },
             "development": {
               "buildTarget": "web:build:development"
+            },
+            "demo": {
+              "buildTarget": "web:build:production,demo"
             }
           },
           "defaultConfiguration": "development",

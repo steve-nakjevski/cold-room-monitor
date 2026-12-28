@@ -53,5 +53,12 @@ export default defineConfig({
       url: `http://localhost:${ports.web}`,
       timeout: 120_000,
     },
+    {
+      name: 'demo',
+      command: `npm start -- --configuration demo --port ${ports.demo}`,
+      cwd: '../web',
+      url: `http://localhost:${ports.demo}/cold-room-monitor/`,
+      timeout: 120_000,
+    },
   ],
 });
