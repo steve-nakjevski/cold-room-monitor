@@ -1,0 +1,86 @@
+@use '@angular/material' as mat;
+
+aside {
+  --lines: 18px;
+
+  @include mat.button-overrides(
+    (
+      outlined-container-height: 36px,
+      outlined-horizontal-padding: 8px,
+      outlined-label-text-size: 0.8125rem,
+    )
+  );
+
+  display: grid;
+  grid-template: 'note buttons' auto 'next buttons' auto / minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 24px;
+  box-sizing: border-box;
+  min-height: 52px;
+  padding: 7px var(--side) 8px;
+  border-bottom: 1px solid var(--line);
+  background: var(--raised);
+  font-size: 0.8125rem;
+  font-stretch: 88%;
+  line-height: var(--lines);
+}
+
+p {
+  margin: 0;
+}
+
+.note {
+  grid-area: note;
+  color: var(--ink-2);
+
+  b {
+    margin-right: 4px;
+    padding: 0 7px;
+    border-radius: 9px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: 650;
+  }
+}
+
+.next {
+  grid-area: next;
+  font-weight: 600;
+}
+
+// The buttons keep their place when their words change.
+.buttons {
+  grid-area: buttons;
+  display: grid;
+  grid-template-columns: 172px 144px;
+  gap: 8px;
+
+  button {
+    font-stretch: 88%;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 700px) {
+  aside {
+    @include mat.button-overrides(
+      (
+        outlined-container-height: 44px,
+      )
+    );
+
+    grid-template: 'note' auto 'buttons' auto 'next' auto / minmax(0, 1fr);
+    row-gap: 8px;
+    padding-block: 10px;
+  }
+
+  .buttons {
+    grid-template-columns: 1.2fr 1fr;
+  }
+
+  // The longest step needs three lines, so the page below stays where it is.
+  .next {
+    align-self: start;
+    min-height: calc(3 * var(--lines));
+  }
+}

@@ -110,7 +110,6 @@ describe.each([1, 22, 333, 4444])('The warehouse with random numbers from %i', (
     warehouse.cutConnection();
     pass(warehouse, 20);
     warehouse.connectAgain();
-    warehouse.step();
 
     expect(newAlarms().length).toBe(12);
     expect(newAlarms().every((alarm) => alarm.ended)).toBe(true);
@@ -130,7 +129,6 @@ describe.each([1, 22, 333, 4444])('The warehouse with random numbers from %i', (
     expect(newAlarms().some((alarm) => alarm.type === 'temperature')).toBe(false);
 
     warehouse.connectAgain();
-    warehouse.step();
 
     const late = warehouse.alarms.find(({ room, raised }) => room.id === 4 && !raised.endedAt)!;
     expect(late.raised.type).toBe('temperature');

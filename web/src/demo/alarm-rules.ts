@@ -24,7 +24,7 @@ export class RoomRules {
   readonly alarms: RaisedAlarm[] = [];
   currentTemperature: number | null = null;
   latestReadingAt: Date | null = null;
-  private outsideSince: Date | null = null;
+  outsideSince: Date | null = null;
 
   constructor(
     readonly lowestAllowed: number,

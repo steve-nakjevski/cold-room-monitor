@@ -104,9 +104,10 @@ export class Warehouse {
     this.connected = false;
   }
 
-  /** The saved readings arrive with the next step. */
+  /** All saved readings arrive at once, oldest first. */
   connectAgain(): void {
     this.connected = true;
+    this.rooms.forEach((room) => this.serve(room));
   }
 
   private setDoor(roomId: number, open: boolean): void {
