@@ -263,6 +263,28 @@ public sealed class LoginTests(DatabaseFixture databases, BrokerFixture broker)
     }
 
     [Fact]
+    public async Task A_login_goes_on_after_a_restart_when_the_keys_are_kept()
+    {
+        var keys = Directory.CreateTempSubdirectory("coldroom-keys-");
+        try
+        {
+            await using var site = new TestSite(databases, broker);
+            using var before = new Browser(site.StartServer("Development", ("Login:KeysPath", keys.FullName)));
+            await before.LogInAsync(Ct);
+
+            using var after = new Browser(site.StartServer("Development", ("Login:KeysPath", keys.FullName)), before);
+            using var session = await after.GetAsync(Session, Ct);
+
+            Assert.Equal(Browser.Maria, (await session.Content.ReadFromJsonAsync<SessionBody>(Ct))!.Email);
+            Assert.NotEmpty(keys.GetFiles("key-*.xml"));
+        }
+        finally
+        {
+            keys.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
     public async Task The_token_of_another_browser_is_refused()
     {
         await using var site = new TestSite(databases, broker);

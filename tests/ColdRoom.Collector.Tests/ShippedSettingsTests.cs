@@ -31,6 +31,19 @@ public sealed class ShippedSettingsTests
         Assert.Equal(8.0m, Shipped().WarmBy);
     }
 
+    /// <summary>compose.yaml always passes the setting on, and it is empty when nobody asks for a warm room.</summary>
+    [Theory]
+    [InlineData("", null)]
+    [InlineData("4", 4)]
+    public void An_empty_warm_room_means_no_warm_room(string value, int? room)
+    {
+        var settings = new ConfigurationBuilder()
+            .AddInMemoryCollection([new("Collector:WarmRoomId", value)])
+            .Build();
+
+        Assert.Equal(room, settings.GetSection(CollectorOptions.SectionName).Get<CollectorOptions>()!.WarmRoomId);
+    }
+
     [Fact]
     public void The_settings_that_ship_name_the_broker_login_without_its_password()
     {

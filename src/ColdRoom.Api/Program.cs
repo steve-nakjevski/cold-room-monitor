@@ -14,7 +14,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddInfrastructure();
 builder.Services.AddApplication();
-builder.Services.AddLogin();
+builder.Services.AddLogin(builder.Configuration);
 builder.Services.AddProblemDetails();
 builder.Services.AddCompression();
 builder.Services.ConfigureHttpJsonOptions(options =>

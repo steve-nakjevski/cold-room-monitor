@@ -30,6 +30,46 @@ services:
       retries: 30
     restart: unless-stopped
 
+  server:
+    build:
+      context: .
+      dockerfile: src/ColdRoom.Api/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Demo
+      ConnectionStrings__Database: Host=database;Port=5432;Database=coldroom;Username=coldroom;Password=coldroom-local
+      Database__Seed: "true"
+      Broker__Host: broker
+      Broker__Password: server-local
+      Login__KeysPath: /data/keys
+    ports:
+      - "127.0.0.1:${SERVER_PORT:-5080}:8080"
+    volumes:
+      - server-data:/data
+    depends_on:
+      broker:
+        condition: service_started
+      database:
+        condition: service_healthy
+    restart: unless-stopped
+
+  collector:
+    build:
+      context: .
+      dockerfile: src/ColdRoom.Collector/Dockerfile
+    environment:
+      Collector__Broker__Host: broker
+      Collector__Broker__Password: collector-local
+      Collector__DatabasePath: /data/collector.db
+      # The number of a room that reads 8 degrees too warm. Empty means none.
+      Collector__WarmRoomId: ${WARM_ROOM:-}
+    volumes:
+      - collector-data:/data
+    depends_on:
+      - server
+    restart: unless-stopped
+
 volumes:
   broker-data:
   database-data:
+  server-data:
+  collector-data:

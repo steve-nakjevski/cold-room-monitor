@@ -1,12 +1,13 @@
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 
 namespace ColdRoom.Api.Auth;
 
 public static class LoginSetup
 {
-    public static IServiceCollection AddLogin(this IServiceCollection services)
+    public static IServiceCollection AddLogin(this IServiceCollection services, IConfiguration configuration)
     {
         services
             .AddAuthentication(IdentityConstants.ApplicationScheme)
@@ -36,6 +37,12 @@ public static class LoginSetup
             options.Cookie.SameSite = SameSiteMode.Strict;
             options.Cookie.SecurePolicy = SecurePolicy(environment);
         });
+
+        // The keys that protect the cookies. In a container they need a volume, or a restart logs everybody out.
+        if (configuration["Login:KeysPath"] is { Length: > 0 } path)
+        {
+            services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo(path));
+        }
 
         return services;
     }
