@@ -1,5 +1,4 @@
-import type { Locator, Page } from '@playwright/test';
-import { expect, logIn, raiseAlarm, sendNow, test, type Room } from './app';
+import { alarmIn, expect, logIn, raiseAlarm, sendNow, test } from './app';
 
 test('An alarm is confirmed with a note and is past once the room is cold again', async ({
   page,
@@ -55,11 +54,3 @@ test('A note stays when somebody else confirms the alarm first', async ({
   await expect(page.getByLabel('Note')).toHaveValue('I am on my way.');
   await other.close();
 });
-
-function alarmIn(page: Page, list: string, room: Room): Locator {
-  // One rowgroup for each alarm, so its form is in it too.
-  return page
-    .getByRole('table', { name: list })
-    .getByRole('rowgroup')
-    .filter({ has: page.getByRole('link', { name: `${room.id} ${room.name}`, exact: true }) });
-}

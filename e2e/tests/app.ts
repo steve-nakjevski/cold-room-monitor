@@ -75,6 +75,15 @@ export function roomInList(page: Page, room: Room): Locator {
     .getByRole('link', { name: `Room ${room.id}, ${room.name}, ` });
 }
 
+/** The alarm of a room in one of the two lists. */
+export function alarmIn(page: Page, list: string, room: Room): Locator {
+  // One rowgroup for each alarm, so its form is in it too.
+  return page
+    .getByRole('table', { name: list })
+    .getByRole('rowgroup')
+    .filter({ has: page.getByRole('link', { name: `${room.id} ${room.name}`, exact: true }) });
+}
+
 export function sendNow(room: Room, temperature: number): void {
   send(room.id, [{ measuredAt: new Date(), temperature }]);
 }

@@ -1,5 +1,5 @@
 import type { Locator } from '@playwright/test';
-import { expect, raiseAlarm, roomInList, test } from './app';
+import { alarmIn, expect, raiseAlarm, roomInList, test } from './app';
 
 test('Everything on the way from login to logout works with the keyboard', async ({
   page,
@@ -30,7 +30,9 @@ test('Everything on the way from login to logout works with the keyboard', async
   await page.keyboard.type('Door closed.');
   await tabTo(page.getByRole('button', { name: 'Confirm alarm' }));
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('cell', { name: 'Door closed.', exact: true })).toBeVisible();
+  await expect(
+    alarmIn(page, 'Open alarms', room).getByRole('cell', { name: 'Door closed.', exact: true }),
+  ).toBeVisible();
 
   await tabTo(page.getByRole('button', { name: 'Log out' }));
   await page.keyboard.press('Enter');
