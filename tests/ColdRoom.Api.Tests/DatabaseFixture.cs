@@ -23,9 +23,14 @@ public sealed class DatabaseFixture : IAsyncLifetime
 
     public Task StartAsync(CancellationToken cancellationToken) => _container.StartAsync(cancellationToken);
 
-    public string NewDatabase() =>
-        new NpgsqlConnectionStringBuilder(_container.GetConnectionString())
+    public string NewDatabase()
+    {
+        // The pool keeps the connections of earlier tests open for minutes. PostgreSQL allows 100 in all.
+        NpgsqlConnection.ClearAllPools();
+
+        return new NpgsqlConnectionStringBuilder(_container.GetConnectionString())
         {
             Database = $"test_{Guid.NewGuid():N}",
         }.ConnectionString;
+    }
 }

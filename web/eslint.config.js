@@ -4,6 +4,15 @@ const { defineConfig } = require('eslint/config');
 const tseslint = require('typescript-eslint');
 const angular = require('angular-eslint');
 
+const server = {
+  group: ['@angular/common/http', '@angular/common/http/*', '@microsoft/signalr'],
+  message: 'Use Backend. Only data/http-backend.ts talks to the server.',
+};
+const demo = {
+  regex: '^(\\.\\./)+demo/',
+  message: 'The app does not know the demo.',
+};
+
 module.exports = defineConfig([
   {
     files: ['**/*.ts'],
@@ -56,17 +65,7 @@ module.exports = defineConfig([
     files: ['**/*.ts'],
     ignores: ['src/app/data/http-backend.ts', 'src/app/data/http-backend.spec.ts'],
     rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          patterns: [
-            {
-              group: ['@angular/common/http', '@angular/common/http/*', '@microsoft/signalr'],
-              message: 'Use Backend. Only data/http-backend.ts talks to the server.',
-            },
-          ],
-        },
-      ],
+      'no-restricted-imports': ['error', { patterns: [server, demo] }],
     },
   },
   {

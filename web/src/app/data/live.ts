@@ -49,6 +49,7 @@ export class Live {
   private readonly heardAt = signal<Date | null>(null);
   private readonly watches = new Set<Watch>();
   private nextTry: ReturnType<typeof setTimeout> | undefined;
+  private wasConnected = untracked(this.backend.connection) === 'connected';
 
   /** True from the moment the connection drops until it is back and the screens are fresh. */
   readonly lost = computed(() => this.phase() !== 'live');
@@ -118,12 +119,16 @@ export class Live {
       if (this.phase() === 'away') {
         this.phase.set('catchingUp');
         this.watches.forEach((watch) => watch.reconnected());
+      } else if (!this.wasConnected) {
+        // No message told about what changed between the first load and now.
+        this.watches.forEach((watch) => watch.changed());
       }
     } else if (state === 'closed') {
       clearTimeout(this.nextTry);
       this.phase.set('live');
       this.heardAt.set(null);
     }
+    this.wasConnected = state === 'connected';
   }
 
   private tryLater(tries: number): void {

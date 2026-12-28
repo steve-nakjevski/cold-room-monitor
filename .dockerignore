@@ -1,0 +1,13 @@
+# Only what the two images are built from.
+*
+!.editorconfig
+!Directory.*.props
+!global.json
+!nuget.config
+!src
+!web
+**/bin
+**/obj
+**/node_modules
+web/.angular
+web/dist

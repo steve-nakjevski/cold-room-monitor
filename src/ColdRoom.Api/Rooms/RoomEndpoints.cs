@@ -1,3 +1,4 @@
+using ColdRoom.Api.Web;
 using ColdRoom.Application.Readings;
 using ColdRoom.Application.Rooms;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -11,7 +12,9 @@ public static class RoomEndpoints
         var rooms = api.MapGroup("/rooms");
         rooms.MapGet("", ListAsync);
         rooms.MapGet("/{id:int}", GetAsync);
-        rooms.MapGet("/{id:int}/readings", ListReadingsAsync);
+
+        // Up to 8640 readings. They hold only times and temperatures, no secret and nothing somebody typed.
+        rooms.MapGet("/{id:int}/readings", ListReadingsAsync).AllowCompression();
     }
 
     private static async Task<Ok<IReadOnlyList<RoomResponse>>> ListAsync(

@@ -19,13 +19,25 @@ public sealed class Browser : IDisposable
     public const string TokenHeader = "X-XSRF-TOKEN";
     public const string LoginCookie = ".AspNetCore.Identity.Application";
 
-    private readonly CookieContainer _cookies = new();
+    private readonly CookieContainer _cookies;
     private readonly WebApplicationFactory<Program> _server;
     private readonly Uri _origin;
     private readonly HttpClient _http;
 
     public Browser(WebApplicationFactory<Program> server, string origin = "http://localhost")
+        : this(server, origin, new CookieContainer())
     {
+    }
+
+    /// <summary>The same browser after the server was started again: it still has its cookies.</summary>
+    public Browser(WebApplicationFactory<Program> server, Browser before)
+        : this(server, before._origin.ToString(), before._cookies)
+    {
+    }
+
+    private Browser(WebApplicationFactory<Program> server, string origin, CookieContainer cookies)
+    {
+        _cookies = cookies;
         _server = server;
         _origin = new Uri(origin);
         _http = server.CreateDefaultClient(_origin, new CookieContainerHandler(_cookies));

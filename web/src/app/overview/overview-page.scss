@@ -293,9 +293,10 @@ app-state-badge {
 
   .board {
     // Everything but the two outer areas takes 506 px. They share the rest of the window.
-    --free: calc(100vh - 506px);
+    // When too little is left, the band gives some of its height. The demo has a bar above.
+    --free: calc(100vh - var(--above, 0px) - 506px);
     --warm-size: clamp(84px, var(--free) * 0.65, 172px);
-    --band-size: 140px;
+    --band-size: clamp(96px, var(--free) + 10px, 140px);
     --cold-size: clamp(46px, var(--free) * 0.35, 92px);
 
     display: grid;

@@ -39,9 +39,24 @@ const ownRooms: Record<string, OwnRooms> = {
   },
 };
 
-export const test = base.extend<{ rooms: OwnRooms }>({
+export const test = base.extend<{ rooms: OwnRooms; nothingBlocked: void }>({
   // Playwright wants the first argument to be a pattern, even an empty one.
   rooms: async ({}, use, testInfo) => use(ownRooms[testInfo.project.name]),
+
+  // The server tells the browser what a page may load. A page that needs more fails its test.
+  nothingBlocked: [
+    async ({ page }, use) => {
+      const blocked: string[] = [];
+      page.on('console', (message) => {
+        if (message.text().includes('Content Security Policy')) {
+          blocked.push(message.text());
+        }
+      });
+      await use();
+      expect(blocked).toEqual([]);
+    },
+    { auto: true },
+  ],
 });
 
 export async function logIn(page: Page, email = 'maria@example.com'): Promise<void> {
@@ -58,6 +73,15 @@ export function roomInList(page: Page, room: Room): Locator {
     .getByRole('main')
     .getByRole('listitem')
     .getByRole('link', { name: `Room ${room.id}, ${room.name}, ` });
+}
+
+/** The alarm of a room in one of the two lists. */
+export function alarmIn(page: Page, list: string, room: Room): Locator {
+  // One rowgroup for each alarm, so its form is in it too.
+  return page
+    .getByRole('table', { name: list })
+    .getByRole('rowgroup')
+    .filter({ has: page.getByRole('link', { name: `${room.id} ${room.name}`, exact: true }) });
 }
 
 export function sendNow(room: Room, temperature: number): void {

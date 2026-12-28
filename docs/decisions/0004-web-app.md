@@ -15,14 +15,14 @@ alarms, the live connection and the clock. `http-backend.ts` is its only impleme
 the only file that knows there is a server.
 
 Phase 5 needs the same screens in a browser demo without a server. It adds a second
-implementation and changes one line in `app.config.ts`.
+implementation and a start file of its own, so the real app holds nothing of the demo.
 
 - **Nothing of HTTP shows through.** Answers a screen has to handle are values, like "already
   confirmed" or "no such room". Only two things are errors: nobody is logged in, and the server
   did not answer.
 - **The clock is part of it**, because time runs faster in the demo.
-- **The state of the connection is part of it**, so the demo can cut the connection and the
-  screens react as they do with the real server.
+- **The state of the connection is part of it**, so a test can cut the connection without a
+  server. In the demo it never drops. The demo cuts the line between the collector and the server.
 
 A lint rule refuses `HttpClient` and the SignalR client in every other file. The tests of the
 screens run on a small `FakeBackend`, so each screen is tested without a server.
@@ -161,12 +161,13 @@ really is.
 
 ## 8. The end to end tests have their own system
 
-The tests in `e2e/` start their own broker, database, server and web app, on other ports, and
-remove them with their data afterwards. They do not touch the data of a system that is running
-for development. For this, `compose.yaml` takes the two ports from the environment. Without
-that, they are what they were. Both stay bound to 127.0.0.1.
+The tests in `e2e/` start their own broker, database and server, on other ports, and remove them
+with their data afterwards. They do not touch the data of a system that is running for
+development. For this, `compose.yaml` takes the ports from the environment. All of them stay
+bound to 127.0.0.1. Since phase 5 the server is the image that `docker compose up` starts, and it
+serves the web app too.
 
-No collector runs. The tests send the readings they need with the collector's login. Five warm
+No collector runs, except in one test at the end (0005, decision 7). The tests send the readings they need with the collector's login. Five warm
 readings, measured over the last 12 minutes, raise an alarm at once, so no test waits 10
 minutes.
 
@@ -197,8 +198,7 @@ Playwright runs the tests without looking at the types, so `npm run typecheck` d
 - **A connection that dies without a word** is noticed after up to 30 seconds. That is how long
   SignalR waits for a quiet server.
 - **The readings are sent uncompressed.** Compressing answers behind a login has a security
-  side, so I decide that in phase 5.
-- **Nobody serves the built app yet.** It runs from the development server. Phase 5 decides who
-  serves it, and with which security headers.
+  side. Done in phase 5, see [0005](0005-demo-and-finish.md), decision 5.
+- **Nobody serves the built app yet.** Done in phase 5, see 0005, decisions 3 and 4.
 - **The alarm row for a room without data** has only component tests. The server starts to look
   for quiet rooms after 5 minutes, and the end to end tests do not wait that long.
