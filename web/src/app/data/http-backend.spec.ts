@@ -79,7 +79,11 @@ describe('HttpBackend', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    // Test files can share one page, so a cookie would reach the next file.
+    document.cookie = 'XSRF-TOKEN=; max-age=0';
+    http.verify();
+  });
 
   describe('session', () => {
     it('asks the server who is logged in', async () => {
