@@ -1,7 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 import { ports, project } from './stack';
 
-const compose = `docker compose -p ${project}`;
+const compose = `docker compose --progress quiet -p ${project}`;
+const collectorTest = 'collector.spec.ts';
 
 export default defineConfig({
   testDir: 'tests',
@@ -14,13 +15,14 @@ export default defineConfig({
   expect: { timeout: 15_000 },
   reporter: 'list',
   use: {
-    baseURL: `http://localhost:${ports.web}`,
+    baseURL: `http://localhost:${ports.server}`,
     trace: 'retain-on-failure',
   },
   projects: [
-    { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
+    { name: 'desktop', testIgnore: collectorTest, use: { ...devices['Desktop Chrome'] } },
     {
       name: 'phone',
+      testIgnore: collectorTest,
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 375, height: 812 },
@@ -28,30 +30,23 @@ export default defineConfig({
         hasTouch: true,
       },
     },
+    // The collector writes into every room, so it starts when the other tests are done.
+    { name: 'collector', testMatch: collectorTest, dependencies: ['desktop', 'phone'] },
   ],
   webServer: [
     {
       name: 'server',
       // A run that was cut short may have left its data behind.
-      command: `${compose} down -v && ${compose} up -d --wait && dotnet run --project src/ColdRoom.Api --no-launch-profile`,
+      command: `${compose} down -v && ${compose} build && ${compose} up --attach server broker database server`,
       cwd: '..',
       env: {
         BROKER_PORT: `${ports.broker}`,
         DATABASE_PORT: `${ports.database}`,
-        ASPNETCORE_ENVIRONMENT: 'Development',
-        ASPNETCORE_URLS: `http://localhost:${ports.server}`,
-        Broker__Port: `${ports.broker}`,
-        ConnectionStrings__Database: `Host=127.0.0.1;Port=${ports.database};Database=coldroom;Username=coldroom;Password=coldroom-local`,
+        SERVER_PORT: `${ports.server}`,
       },
       url: `http://localhost:${ports.server}/api/auth/session`,
-      timeout: 180_000,
-    },
-    {
-      name: 'web',
-      command: `npm start -- --configuration production --port ${ports.web} --proxy-config ../e2e/proxy.conf.json`,
-      cwd: '../web',
-      url: `http://localhost:${ports.web}`,
-      timeout: 120_000,
+      // The first build of the images downloads everything.
+      timeout: 600_000,
     },
     {
       name: 'demo',
