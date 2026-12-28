@@ -6,6 +6,7 @@ using ColdRoom.Api.Live;
 using ColdRoom.Api.Receiving;
 using ColdRoom.Api.Rooms;
 using ColdRoom.Api.Silence;
+using ColdRoom.Api.Web;
 using ColdRoom.Application;
 using ColdRoom.Infrastructure;
 
@@ -27,6 +28,7 @@ var app = builder.Build();
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+app.UseWebAppFiles();
 app.UseAuthentication();
 app.UseAuthorization();
 
@@ -35,6 +37,7 @@ api.MapAuth();
 api.MapRooms();
 api.MapAlarms();
 app.MapHub<LiveHub>(LiveHub.Path);
+app.MapWebAppPages();
 
 await app.Services.PrepareDatabaseAsync(app.Lifetime.ApplicationStopping);
 

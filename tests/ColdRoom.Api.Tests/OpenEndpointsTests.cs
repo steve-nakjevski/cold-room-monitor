@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.RegularExpressions;
+using ColdRoom.Api.Web;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -16,7 +17,7 @@ public sealed partial class OpenEndpointsTests(DatabaseFixture databases, Broker
 
     /// <summary>Asks every endpoint the server has, so a new one that is left open fails here.</summary>
     [Fact]
-    public async Task Without_a_login_everything_answers_401_but_the_session_and_the_login()
+    public async Task Without_a_login_everything_answers_401_but_the_session_the_login_and_the_start_page()
     {
         var server = _site.StartServer();
         using var browser = new Browser(server);
@@ -38,7 +39,9 @@ public sealed partial class OpenEndpointsTests(DatabaseFixture databases, Broker
             }
         }
 
-        Assert.Equal(["GET /api/auth/session", "POST /api/auth/login"], open.Order());
+        Assert.Equal(
+            ["GET /api/auth/session", $"GET {WebApp.Pages}", $"HEAD {WebApp.Pages}", "POST /api/auth/login"],
+            open.Order(StringComparer.Ordinal));
         Assert.Contains("POST /api/alarms/{id:int}/confirm", asked);
         Assert.Contains("POST /hubs/live/negotiate", asked);
     }
